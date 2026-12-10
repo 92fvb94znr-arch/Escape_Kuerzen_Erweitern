@@ -1,6 +1,7 @@
 // Wiederverwendbare Bausteine der Oberfläche.
 import { spoken } from '../math/fraction.js';
 import { hasVoice, playVoice, stopVoice, sfx } from '../core/audio.js';
+import { pauseParticles } from '../core/particles.js';
 import { t } from '../data/texts.de.js';
 
 /** Erzeugt ein Element. Texte werden immer als reiner Text eingefügt, nie als HTML. */
@@ -82,7 +83,13 @@ export function hideCaption() { document.getElementById('caption').classList.rem
 export function overlay(content, { cls = '', onClose, dismissible = true } = {}) {
   const layer = document.getElementById('overlay');
   const backdrop = h('div', { class: `overlay ${cls}`, role: 'dialog', 'aria-modal': 'true' });
-  const close = () => { stopVoice(); backdrop.classList.add('closing'); setTimeout(() => backdrop.remove(), 220); document.removeEventListener('keydown', onKey); onClose?.(); };
+  // Solange ein Overlay offen ist, stehen die Partikel still: weniger Neuzeichnen, kein Flackern in Safari
+  pauseParticles(true);
+  const close = () => {
+    stopVoice(); backdrop.classList.add('closing'); document.removeEventListener('keydown', onKey);
+    setTimeout(() => { backdrop.remove(); if (!layer.querySelector('.overlay')) pauseParticles(document.hidden); }, 220);
+    onClose?.();
+  };
   const onKey = (e) => { if (e.key === 'Escape' && dismissible) close(); };
   if (dismissible) backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
   document.addEventListener('keydown', onKey);

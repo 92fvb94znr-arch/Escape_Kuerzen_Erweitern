@@ -1,6 +1,6 @@
 // Automatisch erzeugt von tools/build-sw.mjs – nicht von Hand bearbeiten.
 // Offline-Betrieb: Beim ersten Besuch werden alle Spieldateien gespeichert; danach läuft das Spiel ohne Netz.
-const CACHE = 'mitternachtswerk-db38f851f934';
+const CACHE = 'mitternachtswerk-b82b7183764b';
 const FILES = [
   "./",
   "index.html",
@@ -63,6 +63,9 @@ const FILES = [
   "assets/audio/voice/ida_09_erinnerung_3.mp3",
   "assets/audio/voice/ida_10_erinnerung_4.mp3",
   "assets/audio/voice/ida_11_erinnerung_5.mp3",
+  "assets/audio/voice/ida_12_tuer.mp3",
+  "assets/audio/voice/ida_13_wellen.mp3",
+  "assets/audio/voice/ida_14_kuppel.mp3",
   "assets/fonts/atkinson-400.woff2",
   "assets/fonts/atkinson-700.woff2",
   "assets/fonts/cinzel-600.woff2",

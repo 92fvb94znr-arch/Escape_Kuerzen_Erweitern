@@ -18,8 +18,7 @@ export const VOICE = {
   ida_09_erinnerung_3: v('ida_09_erinnerung_3'),
   ida_10_erinnerung_4: v('ida_10_erinnerung_4'),
   ida_11_erinnerung_5: v('ida_11_erinnerung_5'),
-  // Noch aufzunehmen (Texte: note.r1, note.r2, note.r4); bis dahin present: false
-  ida_12_tuer: { ...v('ida_12_tuer'), present: false },
-  ida_13_wellen: { ...v('ida_13_wellen'), present: false },
-  ida_14_kuppel: { ...v('ida_14_kuppel'), present: false },
+  ida_12_tuer: v('ida_12_tuer'),
+  ida_13_wellen: v('ida_13_wellen'),
+  ida_14_kuppel: v('ida_14_kuppel'),
 };

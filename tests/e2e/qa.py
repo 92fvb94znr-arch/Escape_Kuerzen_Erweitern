@@ -62,6 +62,9 @@ async def s_start(g):
         err = (await g.pg.locator('#name-error').inner_text()).strip()
         rec(sc, f'Name ungültig ({name}) abgelehnt', bool(err) and await g.visible('#player-name'), repr(err[:40]))
     ml = await g.pg.get_attribute('#player-name', 'maxlength'); rec(sc, 'Name hat Höchstlänge', ml is not None, ml)
+    await g.pg.fill('#player-name', "D'Angelo"); await g.click('form button[type=submit]', 600)
+    rec(sc, 'Name mit Apostroph angenommen', (await g.saved() or {}).get('player') == "D'Angelo")
+    await g.pg.evaluate('localStorage.clear()'); await g.pg.reload(); await g.pg.wait_for_timeout(1300)
     await g.pg.fill('#player-name', 'Lea-Marie Özil'); await g.click('form button[type=submit]', 1000)
     ok = await g.visible('.prolog-text'); s = await g.saved()
     rec(sc, 'gültiger Name (Bindestrich, Umlaut, Leerzeichen) startet Prolog', ok and s and s['player'] == 'Lea-Marie Özil', s and s['player'])
@@ -411,5 +414,29 @@ async def s_grid(g):
     await g.pg.locator('.zn-piece[aria-label$=" A"]').focus(); await g.pg.keyboard.press('Enter'); await g.pg.wait_for_timeout(200)
     rec(sc, 'während Sperre kein Umschalten per Tastatur', (await g.st())['puzzles']['R4a']['lit'] == [])
 SCEN['grid'] = s_grid
+
+
+async def s_travel(g):
+    sc = 'Rückweg'
+    await g.teleport('e3-observatory', ['R1', 'R2', 'R3a', 'R3b'], ['notebook', 'fragmentA', 'fragmentB'],
+                     extra="x.visited=['e0-hall','e1-gears','e2-library','e3-observatory'];")
+    await g.hs('Teleskop', 1000)   # aus einer Nahansicht heraus
+    await g.disp('.hud-notebook', 600); await g.click('.nb-index button[data-tab=map]', 400)
+    n = await g.pg.locator('.nb-go').count(); rec(sc, 'Turmkarte: 3 besuchte Ebenen anwählbar, aktuelle nicht', n == 3, str(n))
+    await g.shot('map'); await g.click('.nb-go[aria-label$="Zahnradkammer"]', 6000)
+    rec(sc, 'Abstieg in die Zahnradkammer', (await g.st())['room'] == 'e1-gears' and await g.visible('.room-e1-gears'))
+    await g.hs('Werkbankschublade', 1500); rec(sc, 'verpasste Erinnerung 2 nachträglich gefunden', 'memory-2' in (await g.st())['found'])
+    await g.click('.note-card .btn-brass', 400)
+    await g.hs('Deckenluke', 7000); rec(sc, 'gelöste Luke führt wieder hinauf', (await g.st())['room'] == 'e2-library')
+    await g.disp('.hud-notebook', 600); await g.click('.nb-index button[data-tab=map]', 400)
+    await g.click('.nb-go[aria-label$="Sternwarte"]', 6000)
+    rec(sc, 'zurück in die Sternwarte, Fortschritt erhalten', (await g.st())['room'] == 'e3-observatory' and (await g.st())['solved'] == ['R1', 'R2', 'R3a', 'R3b'])
+    await g.pg.reload(); await g.pg.wait_for_timeout(1300); await g.click('.continue', 1200)
+    rec(sc, 'Neuladen nach Rückweg: richtige Ebene', await g.visible('.room-e3-observatory'))
+    # vor dem Notizbuch / auf Ebene 0 ohne weitere Ebenen: kein Knopf
+    await g.teleport('e0-hall', [], [])
+    await g.disp('.hud-notebook', 600)
+    rec(sc, 'ohne besuchte Ebenen keine Reiseknöpfe', await g.pg.locator('.nb-go').count() == 0)
+SCEN['travel'] = s_travel
 
 asyncio.run(main())

@@ -9,7 +9,7 @@ Stand: 10.12.2026 · Commit nach diesem Bericht · Testumgebung: Chrome (Chromiu
 | Mathematik aller Rätsel | eigenes Python-Skript mit exakten Brüchen, unabhängig vom Spielcode; alle Belegungen durchprobiert | korrekt, R1/R2/R4c/R5 eindeutig, R4a/b je 6 gültige Lösungen (alle werden angenommen), R3 ergibt STERN |
 | Daten, Texte, Bilder | `node --test` (22 Prüfungen) | bestanden |
 | Durchspielen Start → Urkunde | automatisiert, Laptop und iPad, mit Fehlversuchen | bestanden, keine JS-Fehler |
-| Einzeltests je Bereich | `tests/e2e/qa.py`, 120 Prüfungen Laptop, 118 iPad (ohne Tastatur) | alle bestanden nach den Korrekturen unten |
+| Einzeltests je Bereich | `tests/e2e/qa.py`, 129 Prüfungen Laptop, 127 iPad (ohne Tastatur) | alle bestanden nach den Korrekturen unten |
 | Offline-Betrieb | Service Worker auf localhost registriert, Netz getrennt, neu geladen | Spiel startet offline |
 
 Geprüft wurden u. a.: ungültige Namen (leer, Leerzeichen, Ziffern, HTML, Emoji), leere und unvollständige Abgaben bei jedem Rätsel, falsche Lösungen, Sperrzeiten 10/20 s (R1, R2) und 5 s (R4, R5), Sperre der Bedienung während der Sperrzeit, alternative Lösungen bei R4a/R4b, Rückwärtsdrehen über A/0, Tausch und Zurücklegen von Gegenständen, alle drei Hinweisstufen mit 90-s-Wartezeit (Uhr vorgespult), Leuchten des Notizbuchs, Neuladen mitten in jedem Rätsel, während der Herzteil-Anzeige und im Finale, beschädigte, veraltete und unvollständige Spielstände, Neues Spiel (Einstellungen und Urkunde), Lehrkraft-Code und Überspringen aller acht Rätsel hintereinander, Uhr (Warnung ab Minute 25, Mitternacht, Weiterlaufen nach Neuladen), Auszeichnungen auf der Urkunde, Hochformat-Hinweis, Bedienung per Tastatur, Laden der Sprachaufnahmen, Ton aus.
@@ -36,13 +36,13 @@ Geprüft wurden u. a.: ungültige Namen (leer, Leerzeichen, Ziffern, HTML, Emoji
 
 Kritische Fehler (Absturz, Softlock, falsche Mathematik, Datenverlust) wurden nicht gefunden.
 
-## 4. Offene Punkte (Entscheidung nötig, nicht geändert)
+## 4. Nachträglich umgesetzt (nach Rückfrage)
 
-| ID | Beschreibung | Schwere | Vorschlag |
-|---|---|---|---|
-| O-01 | Der Turm geht nur aufwärts. Erinnerungen in unteren Ebenen sind nach dem Verlassen nicht mehr erreichbar (betrifft nur den Bonus „Chronist“, kein Softlock). | gering | Rückweg über die Turmkarte im Notizbuch |
-| O-02 | Das Namensfeld erlaubt keinen Apostroph oder Punkt (z. B. „D'Angelo“). | gering | Apostroph zulassen |
-| O-03 | R3b (Buchstabenringe) hat keine Sperrzeit. Raten ist bei 26⁵ Möglichkeiten praktisch ausgeschlossen. | Hinweis | so lassen |
+| ID | Änderung | Test |
+|---|---|---|
+| O-01 | Rückweg über die Turmkarte: Jede schon besuchte Ebene hat dort den Knopf „Hierhin gehen“ (auch aus einer Nahansicht). Der Schacht fährt dann abwärts. Gelöste Türen führen wie gewohnt wieder hinauf; der Fortschritt bleibt erhalten. | Abstieg aus der Sternwarte in die Zahnradkammer, verpasste Erinnerung 2 nachträglich gefunden, über Luke und Karte zurück, Neuladen danach, keine Knöpfe ohne besuchte Ebenen (Laptop und iPad) |
+| O-02 | Namensfeld erlaubt Apostroph (' und ’), nicht am Anfang. Fehlermeldung angepasst. | „D'Angelo“ angenommen; alle ungültigen Namen weiter abgelehnt |
+| O-03 | R3b ohne Sperrzeit | bleibt so (26⁵ Möglichkeiten) |
 
 ## 5. Tests wiederholen
 

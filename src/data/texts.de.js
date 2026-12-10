@@ -8,7 +8,7 @@ export const TEXTS = {
   'title.continue': 'Weiterspielen',
   'title.newGame': 'Neues Spiel',
   'title.hint': 'Mit Ton spielen · Gerät quer halten',
-  'title.nameError': 'Bitte gib deinen Vornamen ein. Erlaubt sind Buchstaben, Leerzeichen und Bindestrich.',
+  'title.nameError': 'Bitte gib deinen Vornamen ein. Erlaubt sind Buchstaben, Leerzeichen, Bindestrich und Apostroph.',
   'title.saveBlocked': 'Dein Browser erlaubt kein Speichern. Das Spiel läuft trotzdem, aber beim Neuladen beginnt es von vorn.',
 
   'prolog.1': 'Es ist halb zwölf in der Nacht. Seit Tagen hast du die alte Turmuhr am Marktplatz nicht mehr schlagen hören. Heute steht die Tür zum Turm einen Spalt offen. Drinnen riecht es nach Öl und Messing.',
@@ -252,6 +252,9 @@ export const TEXTS = {
 
   'clock.overtime': 'Die Glocke … Ich halte die Zeit noch ein wenig an. Mach weiter. Du schaffst das.',
 
+  'transition.floor0': 'Ebene 0 · Die Turmhalle',
+  'nb.map.go': 'Hierhin gehen',
+  'nb.map.intro': 'Bereits besuchte Ebenen kannst du jederzeit wieder aufsuchen.',
   'transition.floor1': 'Ebene 1 · Die Zahnradkammer',
 
   'error.title': 'Im Uhrwerk hat etwas geklemmt.',

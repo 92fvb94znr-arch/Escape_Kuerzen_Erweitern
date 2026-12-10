@@ -35,7 +35,9 @@ export function startGame() {
       glow = false; refreshHud();
       const before = hintsUsed(s());
       // Neue Hinweisstufe in einer Nahansicht: Oberfläche neu aufbauen, damit sichtbare Hilfen (z. B. Kreidegitter) erscheinen
-      openNotebook(view === 'closeup' ? 'hints' : 'task', () => { refreshHud(); if (view === 'closeup' && hintsUsed(s()) !== before) openCloseup(openCloseupId); });
+      let travelling = false;
+      openNotebook(view === 'closeup' ? 'hints' : 'task', () => { refreshHud(); if (!travelling && view === 'closeup' && hintsUsed(s()) !== before) openCloseup(openCloseupId); },
+        { onTravel: inGame() ? (roomId) => { travelling = true; travelTo(roomId); } : null });
     },
     back: () => leaveCloseup(),
     settings: () => openSettings({ onSound: (v) => setEnabled(v), onMotion: applyMotion, onNewGame: newGame }),
@@ -172,6 +174,15 @@ function solvePuzzle(id, skipped) {
   };
   if (grant) { view = 'fragment'; refreshHud(); showFragment(HEART_SLOTS.find((h) => h.id === grant), next); }
   else next();
+}
+
+// Rückweg über die Turmkarte zu einer bereits besuchten Ebene
+function travelTo(roomId) {
+  const room = ROOMS[roomId];
+  if (!room || !s().visited.includes(roomId) || roomId === s().room) return;
+  cancelSelection();
+  view = 'transition'; clearTargets(); hideCaption(); refreshHud();
+  playTransition(`transition.floor${room.floor}`, () => enterRoom(roomId), s().settings.reducedMotion, room.floor < (ROOMS[s().room]?.floor ?? 0));
 }
 
 function toFinale() {

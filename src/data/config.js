@@ -18,5 +18,5 @@ export const CONFIG = {
   teacherCodeHash: 'e76480b3',
   saveKey: 'mitternachtswerk.save',
   saveVersion: 1,
-  playerName: { maxLength: 20, pattern: /^[A-Za-zÄÖÜäöüßÀ-ÿ][A-Za-zÄÖÜäöüßÀ-ÿ \-]{0,19}$/ },
+  playerName: { maxLength: 20, pattern: /^[A-Za-zÄÖÜäöüßÀ-ÿ][A-Za-zÄÖÜäöüßÀ-ÿ '’\-]{0,19}$/ },
 };

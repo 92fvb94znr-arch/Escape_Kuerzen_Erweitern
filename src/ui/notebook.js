@@ -19,8 +19,8 @@ const TABS = [
   { id: 'memories', color: '#7b3fa0', x: 737 },
 ];
 
-export function openNotebook(startTab = 'task', onChange) {
-  let tab = startTab, ticker = null;
+export function openNotebook(startTab = 'task', onChange, { onTravel } = {}) {
+  let tab = startTab, ticker = null, close = null;
   sfx('page');
   const right = h('div', { class: 'nb-page nb-right' });
   const index = h('ol', { class: 'nb-index' });
@@ -41,7 +41,8 @@ export function openNotebook(startTab = 'task', onChange) {
   function render() {
     clearInterval(ticker);
     const s = store.state;
-    right.replaceChildren(h('h3', { class: 'nb-h', text: t(`nb.tab.${tab}`) }), ...CONTENT[tab](s, render));
+    const travel = onTravel && ((roomId) => { close?.(); onTravel(roomId); });
+    right.replaceChildren(h('h3', { class: 'nb-h', text: t(`nb.tab.${tab}`) }), ...CONTENT[tab](s, render, travel));
     if (tab === 'hints') ticker = setInterval(() => { const c = right.querySelector('[data-countdown]'); if (c) { const st = hintStatus(store.state, c.dataset.countdown); if (st?.ready) render(); else if (st) c.textContent = fmt(st.readyAt - Date.now()); } }, 1000);
   }
 
@@ -49,7 +50,7 @@ export function openNotebook(startTab = 'task', onChange) {
     h('img', { class: 'nb-bg', src: 'assets/img/ui/notebook-open.webp', alt: '' }),
     h('div', { class: 'nb-page nb-left' }, h('h2', { class: 'nb-title', text: t('ui.notebook') }), index),
     right, ribbons);
-  const close = overlay((closeFn) => { book.append(h('button', { class: 'nb-close', type: 'button', 'aria-label': t('ui.close'), onclick: closeFn }, '×')); return book; },
+  close = overlay((closeFn) => { book.append(h('button', { class: 'nb-close', type: 'button', 'aria-label': t('ui.close'), onclick: closeFn }, '×')); return book; },
     { cls: 'center nb-overlay', onClose: () => { clearInterval(ticker); onChange?.(); } });
   select(tab);
   return close;
@@ -86,19 +87,22 @@ const CONTENT = {
         ? h('div', { class: 'nb-slot filled' }, fragmentSvg(slot), h('span', { class: 'nb-slot-l', text: `${t(slot.name)} · ${t(slot.label)}` }))
         : h('div', { class: 'nb-slot' }, h('span', { class: 'nb-slot-q', text: '?' }), h('span', { class: 'nb-slot-l', text: t('nb.heart.empty') }))))];
   },
-  map(s) {
+  map(s, _rerender, travel) {
     const current = ROOMS[s.room]?.floor ?? 0;
     const floors = [4, 3, 2, 1, 0].map((f) => {
       const roomId = Object.keys(ROOMS).find((r) => ROOMS[r].floor === f);
       const known = roomId && s.visited.includes(roomId);
       const floorPuzzles = Object.values(PUZZLES).filter((p) => ROOMS[p.room]?.floor === f);
       const solved = floorPuzzles.length > 0 && floorPuzzles.every((p) => s.solved.includes(p.id));
+      // Rückweg: jede schon besuchte Ebene außer der aktuellen ist erreichbar
+      const go = travel && known && f !== current
+        ? h('button', { class: 'btn-brass nb-go', type: 'button', text: t('nb.map.go'), 'aria-label': `${t('nb.map.go')}: ${t(`floor.${f}`)}`, onclick: () => travel(roomId) }) : null;
       return h('li', { class: `nb-floor${f === current ? ' here' : ''}${known ? '' : ' unknown'}` },
         h('span', { class: 'nb-floor-n', text: `${t('floor.label')} ${f}` }),
         h('span', { class: 'nb-floor-name', text: known ? t(`floor.${f}`) : t('floor.unknown') }),
-        solved ? h('span', { class: 'nb-check', text: `✓ ${t('nb.map.solved')}` }) : null);
+        solved || go ? h('span', { class: 'nb-floor-extra' }, solved ? h('span', { class: 'nb-check', text: `✓ ${t('nb.map.solved')}` }) : null, go) : null);
     });
-    return [h('ol', { class: 'nb-tower' }, floors)];
+    return [travel && s.visited.length > 1 ? h('p', { class: 'nb-text nb-map-intro', text: t('nb.map.intro') }) : null, h('ol', { class: 'nb-tower' }, floors)];
   },
   memories(s) {
     return [h('ol', { class: 'nb-memories' }, MEMORIES.map((m, i) => s.found.includes(m.id)

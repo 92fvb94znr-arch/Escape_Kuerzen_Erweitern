@@ -111,13 +111,13 @@ export function showCloseup(closeup) {
 }
 
 // ---------- Übergang durch den Pendelschacht ----------
-export function playTransition(labelKey, onDone, reduced) {
+export function playTransition(labelKey, onDone, reduced, down = false) {
   sfx('whoosh');
   const shaft = h('div', { class: 'shaft' },
     h('img', { src: 'assets/img/transition/shaft.webp', alt: '' }),
     pendulumSvg());
   const label = h('p', { class: 'shaft-label', text: t(labelKey) });
-  const wrap = h('section', { class: 'screen transition', role: 'presentation' }, shaft, label);
+  const wrap = h('section', { class: `screen transition${down ? ' down' : ''}`, role: 'presentation' }, shaft, label);
   let done = false;
   const finish = () => { if (done) return; done = true; onDone(); };
   wrap.addEventListener('click', finish);

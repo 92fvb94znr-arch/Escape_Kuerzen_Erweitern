@@ -35,7 +35,7 @@ Systemvoraussetzungen: aktuelles Safari (iPadOS/macOS), Chrome, Edge oder Firefo
 - **Gegenstände bewegen** (Scherben, Etiketten, Räder, Bücher, Herzteile), drei Wege:
   ziehen; antippen und dann das Ziel antippen; mit der Tastatur Tab, dann Leertaste oder Enter auf Gegenstand und Ziel.
   Einen eingesetzten Gegenstand nimmt man durch Antippen seines Platzes wieder heraus.
-- **Idas Notizbuch** (unten links): Auftrag des Raums, gestufte Hinweise (die nächste Stufe frühestens 90 Sekunden nach der vorigen), Herzteile, Turmkarte, Erinnerungen. Nach zwei Fehlversuchen leuchtet das Notizbuch, wenn ein Hinweis bereitliegt.
+- **Idas Notizbuch** (unten links): Auftrag des Raums, gestufte Hinweise (die nächste Stufe frühestens 90 Sekunden nach der vorigen), Herzteile, Turmkarte (mit „Hierhin gehen“ zu jeder schon besuchten Ebene, etwa um verpasste Erinnerungen nachzuholen), Erinnerungen. Nach zwei Fehlversuchen leuchtet das Notizbuch, wenn ein Hinweis bereitliegt.
 - **Idas Notiz** in den Nahansichten öffnet die Rätselnotiz in voller Größe.
 - **Zurück** (unten Mitte) verlässt eine Nahansicht.
 - **Uhr** (oben Mitte): läuft ab dem Aufheben des Notizbuchs von 23:30 bis Mitternacht, auch wenn der Tab im Hintergrund ist. Nach Mitternacht darf weitergespielt werden (Auszeichnung „Nachtschicht“).

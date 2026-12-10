@@ -1,6 +1,6 @@
 // Automatisch erzeugt von tools/build-sw.mjs – nicht von Hand bearbeiten.
 // Offline-Betrieb: Beim ersten Besuch werden alle Spieldateien gespeichert; danach läuft das Spiel ohne Netz.
-const CACHE = 'mitternachtswerk-2a88c5f4cff7';
+const CACHE = 'mitternachtswerk-be36addca53c';
 const FILES = [
   "./",
   "index.html",

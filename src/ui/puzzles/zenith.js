@@ -23,7 +23,7 @@ export function mountZenith(root, puzzle, cu, cb) {
   const showGrid = series.some((id) => (store.state.hints[id]?.revealedAt.length || 0) >= 2);
   const showCounts = (store.state.hints[puzzle.id]?.revealedAt.length || 0) >= 3;
 
-  const note = noteButton(cu, 'note.r4');
+  const note = noteButton(cu, 'note.r4', 'ida_14_kuppel');
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `-8 -8 ${cu.square.size + 16} ${cu.square.size + 16}`);
   svg.setAttribute('class', 'zn-window');

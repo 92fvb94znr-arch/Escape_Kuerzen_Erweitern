@@ -16,7 +16,7 @@ export function mountGearShafts(root, puzzle, cu, cb) {
   const gearById = Object.fromEntries(puzzle.gears.map((x) => [x.id, x]));
   let busy = false;
 
-  const note = noteButton(cu, 'note.r2');
+  const note = noteButton(cu, 'note.r2', 'ida_13_wellen');
   const layer = h('div', { class: 'gs-layer' });
 
   // Anzeigen mit 24 Strichen und Etikettenfassung in der Mitte

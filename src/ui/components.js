@@ -101,8 +101,9 @@ export function overlay(content, { cls = '', onClose, dismissible = true } = {})
 }
 
 /** Zettel mit Idas Handschrift */
-export function showNote({ title, text, voice }) {
+export function showNote({ title, text, voice, autoplay = true }) {
   sfx('page');
+  if (voice && autoplay) setTimeout(() => playVoice(voice), 250);
   return overlay((close) => h('div', { class: 'note-card' },
     h('h2', { class: 'note-title', text: t(title) }),
     h('p', { class: 'note-text' }, richText(t(text))),

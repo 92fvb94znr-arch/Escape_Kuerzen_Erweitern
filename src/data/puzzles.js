@@ -4,7 +4,7 @@
 
 export const PUZZLES = {
   R1: {
-    id: 'R1', type: 'mosaic-door', room: 'e0-hall', closeup: 'c7-door',
+    id: 'R1', note: { text: 'note.r1', voice: 'ida_12_tuer' }, type: 'mosaic-door', room: 'e0-hall', closeup: 'c7-door',
     grid: ['YBRY', 'BYYR', 'RBYB'],               // 3 Reihen × 4 Spalten, R rot, B blau, Y gelb
     keyholes: [{ id: 'k1', fraction: [1, 4] }, { id: 'k2', fraction: [1, 3] }, { id: 'k3', fraction: [5, 12] }],
     shards: [{ id: 'red', color: 'R' }, { id: 'blue', color: 'B' }, { id: 'yellow', color: 'Y' }],
@@ -15,7 +15,7 @@ export const PUZZLES = {
   },
 
   R2: {
-    id: 'R2', type: 'gear-shafts', room: 'e1-gears', closeup: 'c8-shafts',
+    id: 'R2', note: { text: 'note.r2', voice: 'ida_13_wellen' }, type: 'gear-shafts', room: 'e1-gears', closeup: 'c8-shafts',
     marks: 24,
     shafts: [{ id: 's1', name: 'I', arc: 18 }, { id: 's2', name: 'II', arc: 20 }, { id: 's3', name: 'III', arc: 16 }],
     tags: [{ id: 't1', fraction: [3, 4] }, { id: 't2', fraction: [5, 6] }, { id: 't3', fraction: [2, 3] }, { id: 't4', fraction: [5, 8] }],
@@ -27,7 +27,7 @@ export const PUZZLES = {
   },
 
   R3a: {
-    id: 'R3a', type: 'bookshelf', room: 'e2-library', closeup: 'c9-shelf',
+    id: 'R3a', note: { text: 'note.r3a', voice: 'ida_02_regal' }, type: 'bookshelf', room: 'e2-library', closeup: 'c9-shelf',
     shelves: [{ id: 'h1', fraction: [1, 2] }, { id: 'h2', fraction: [2, 3] }, { id: 'h3', fraction: [3, 4] }],
     books: [
       { id: 'b01', fraction: [4, 8], letter: 'A', look: 0 },  { id: 'b02', fraction: [3, 5], letter: 'S', look: 1 },
@@ -44,7 +44,7 @@ export const PUZZLES = {
   },
 
   R3b: {
-    id: 'R3b', type: 'letter-rings', room: 'e2-library', closeup: 'c11-trapdoor',
+    id: 'R3b', note: { text: 'note.r3a', voice: 'ida_02_regal' }, type: 'letter-rings', room: 'e2-library', closeup: 'c11-trapdoor',
     source: 'R3a',                           // Losungswort aus den Fremden von R3a
     rings: 5,
     hints: ['r3b.hint1', 'r3b.hint2', 'r3b.hint3'],
@@ -53,21 +53,21 @@ export const PUZZLES = {
   },
 
   R4a: {
-    id: 'R4a', type: 'zenith', room: 'e3-observatory', closeup: 'c12-zenith', task: { target: [3, 8], dark: [] },
+    id: 'R4a', note: { text: 'note.r4', voice: 'ida_14_kuppel' }, type: 'zenith', room: 'e3-observatory', closeup: 'c12-zenith', task: { target: [3, 8], dark: [] },
     lockSeconds: [5], hints: ['r4.hint1', 'r4.hint2', 'r4a.hint3'], initialState: { lit: [] }, onSolve: {},
   },
   R4b: {
-    id: 'R4b', type: 'zenith', room: 'e3-observatory', closeup: 'c12-zenith', task: { target: [5, 16], dark: [] },
+    id: 'R4b', note: { title: 'note.r4b.title', text: 'r4.task.R4b' }, type: 'zenith', room: 'e3-observatory', closeup: 'c12-zenith', task: { target: [5, 16], dark: [] },
     lockSeconds: [5], hints: ['r4.hint1', 'r4.hint2', 'r4b.hint3'], initialState: { lit: [] }, onSolve: {},
   },
   R4c: {
-    id: 'R4c', type: 'zenith', room: 'e3-observatory', closeup: 'c12-zenith', task: { target: [3, 4], dark: ['C'] },
+    id: 'R4c', note: { title: 'note.r4c.title', text: 'r4.task.R4c' }, type: 'zenith', room: 'e3-observatory', closeup: 'c12-zenith', task: { target: [3, 4], dark: ['C'] },
     lockSeconds: [5], hints: ['r4.hint1', 'r4.hint2', 'r4c.hint3'], initialState: { lit: [] },
     onSolve: { grant: 'fragmentC', exit: 'e3-to-e4' },
   },
 
   R5: {
-    id: 'R5', type: 'heart', room: 'e4-heart', closeup: 'c13-heart',
+    id: 'R5', note: { text: 'note.r5', voice: 'ida_03_herz' }, type: 'heart', room: 'e4-heart', closeup: 'c13-heart',
     rings: [{ id: 'inner', marks: 12, long: 3 }, { id: 'middle', marks: 24, long: 6 }, { id: 'outer', marks: 60, long: 5 }],
     fragments: [{ id: 'A', item: 'fragmentA', fraction: [14, 20] }, { id: 'B', item: 'fragmentB', fraction: [6, 16] }, { id: 'C', item: 'fragmentC', fraction: [10, 12] }],
     countFeedbackAfter: 2,

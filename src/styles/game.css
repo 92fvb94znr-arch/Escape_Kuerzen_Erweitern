@@ -583,3 +583,5 @@ body.proof-open .hud-back { display: none !important; }
 .nb-go { min-height: 36px; padding: 2px 12px; }
 .nb-tower { gap: 6px; }
 #caption.top { top: 215px; bottom: auto; }
+.clock-left { font: 700 clamp(14px, 1.5vw, 18px) var(--sans); color: var(--parch); text-shadow: 0 1px 4px #000; font-variant-numeric: tabular-nums; opacity: .9; }
+.hud-clock.warn .clock-left { color: #ffb27a; } .hud-clock.overtime .clock-left { color: #ff8f80; }

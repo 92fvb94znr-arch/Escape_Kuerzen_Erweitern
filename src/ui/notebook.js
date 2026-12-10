@@ -9,7 +9,7 @@ import { ROOMS } from '../data/rooms.js';
 import { PUZZLES } from '../data/puzzles.js';
 import { fragmentSvg } from './fragments.js';
 
-const NOTE_VOICES = { 'note.zettel': 'ida_01_zettel', 'note.r3a': 'ida_02_regal', 'note.r5': 'ida_03_herz' };
+const NOTE_VOICES = { 'note.zettel': 'ida_01_zettel', 'note.r1': 'ida_12_tuer', 'note.r2': 'ida_13_wellen', 'note.r3a': 'ida_02_regal', 'note.r4': 'ida_14_kuppel', 'note.r5': 'ida_03_herz' };
 
 const TABS = [
   { id: 'task', color: '#c0392b', x: 351 },

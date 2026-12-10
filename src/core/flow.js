@@ -145,6 +145,7 @@ function openCloseup(id) {
   const mount = cu.view ? VIEW_UI[cu.view] : PUZZLE_UI[puzzle.type];
   if (!mount) throw new Error(`Keine Oberfläche für ${cu.view || puzzle.type}`);
   view = 'closeup'; openCloseupId = id; hideCaption();
+  const firstTime = !s().hints[puzzle.id] && !s().solved.includes(puzzle.id) && !cu.view;
   store.update((x) => openPuzzle(x, puzzle.id));
   const ui = showCloseup(cu);
   mount(ui, puzzle, cu, {
@@ -152,6 +153,9 @@ function openCloseup(id) {
     onFail: (fails) => { if (fails >= CONFIG.hints.glowAfterFails && hintStatus(s(), puzzle.id)?.ready) { glow = true; refreshHud(); } },
   });
   refreshHud();
+  // Jede Aufgabe beginnt mit Idas Notiz (beim ersten Öffnen), vorgelesen, wenn eine Aufnahme da ist
+  const n = puzzle.note;
+  if (firstTime && n) showNote({ title: n.title || `${n.text}.title`, text: n.text, voice: n.voice });
 }
 
 function leaveCloseup() { cancelSelection(); enterRoom(s().room); }

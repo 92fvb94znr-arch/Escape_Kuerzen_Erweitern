@@ -26,7 +26,11 @@ class G:
         await s.pg.mouse.move(a['x'] + a['width'] / 2, a['y'] + a['height'] / 2); await s.pg.mouse.down()
         await s.pg.mouse.move(z['x'] + z['width'] / 2, z['y'] + z['height'] / 2, steps=8); await s.pg.mouse.up()
         await s.pg.wait_for_timeout(wait)
-    async def hs(s, label, wait=900): await s.click(f'button.hotspot[aria-label^="{label}"]', wait)
+    async def hs(s, label, wait=900):
+        await s.click(f'button.hotspot[aria-label^="{label}"]', wait)
+        # Neue Aufgabe: Idas Notiz erscheint zuerst; schließen, damit das Rätsel bedienbar ist
+        if await s.pg.locator('.screen.closeup').count() and await s.visible('.note-card .btn-brass'):
+            s.notes = getattr(s, 'notes', []) + [label]; await s.click('.note-card .btn-brass', 400)
     async def st(s): return await s.pg.evaluate("import('/src/core/state.js').then(m => JSON.parse(JSON.stringify(m.store.state)))")
     async def saved(s): return await s.pg.evaluate("(() => { const x = localStorage.getItem('mitternachtswerk.save'); return x ? JSON.parse(x).data : null })()")
     async def caption(s): return (await s.pg.locator('#caption').inner_text()).strip() if await s.pg.locator('#caption.show').count() else ''
@@ -198,6 +202,8 @@ async def s_r4(g):
     await g.disp('.zn-piece[aria-label$=" E"]'); await g.disp('.zn-piece[aria-label$=" F"]')
     await g.click('.zn-lever', 2800)
     rec(sc, 'R4a alternative Lösung A+E+F (6/16 = 3/8) angenommen', 'R4a' in (await g.st())['solved'])
+    rec(sc, 'Aufgabe 2: Notiz „Sternbild 2 von 3“ erscheint', 'Sternbild 2 von 3' in (await g.pg.locator('.note-card').inner_text() if await g.visible('.note-card') else ''))
+    await g.click('.note-card .btn-brass', 400)
     t = await g.pg.locator('.zn-tablet').inner_text(); rec(sc, 'nächste Tafel 2/3 automatisch', '2 / 3' in t)
     await g.disp('.zn-piece[aria-label$=" D"]'); await g.disp('.zn-piece[aria-label$=" E"]'); await g.disp('.zn-piece[aria-label$=" F"]')
     await g.pg.reload(); await g.pg.wait_for_timeout(1300); await g.click('.continue', 1200); await g.hs('Teleskop', 1000)
@@ -209,6 +215,7 @@ async def s_r4(g):
     for x in 'DFCE': await g.disp(f'.zn-piece[aria-label$=" {x}"]')
     # jetzt leuchten C und E = 5
     await g.click('.zn-lever', 2800); rec(sc, 'R4b C+E = 5/16 gelöst', 'R4b' in (await g.st())['solved'])
+    if await g.visible('.note-card .btn-brass'): await g.click('.note-card .btn-brass', 400)
     for x in 'ABCD': await g.disp(f'.zn-piece[aria-label$=" {x}"]')
     await g.click('.zn-lever', 1200); rec(sc, 'R4c mit dunklem Quadrat C verletzt → Meldung', 'dunkel' in await g.caption() or 'oben rechts' in await g.caption(), await g.caption())
     await g.pg.clock.fast_forward(5500); await g.pg.wait_for_timeout(400)
@@ -438,5 +445,31 @@ async def s_travel(g):
     await g.disp('.hud-notebook', 600)
     rec(sc, 'ohne besuchte Ebenen keine Reiseknöpfe', await g.pg.locator('.nb-go').count() == 0)
 SCEN['travel'] = s_travel
+
+
+async def s_notes(g):
+    sc = 'Notizen'
+    await g.pg.fill('#player-name', 'Mia'); await g.click('form button[type=submit]', 900); await g.click('.prolog-actions .btn-plain', 1200)
+    await g.hs('Notizbuch', 800)
+    await g.click('button.hotspot[aria-label^="Werkstatttür"]', 1200)
+    rec(sc, 'R1: Notiz erscheint beim ersten Öffnen', await g.visible('.note-card') and 'Glasschlüssel' in await g.pg.locator('.note-card').inner_text())
+    await g.click('.note-card .btn-brass', 400); await g.click('.hud-back', 900)
+    await g.click('button.hotspot[aria-label^="Werkstatttür"]', 1200)
+    rec(sc, 'R1: beim zweiten Öffnen keine Notiz mehr', not await g.visible('.note-card'))
+    await g.click('.hud-back', 900)
+    await g.hs('Zettel', 1000)
+    v = await g.pg.evaluate("import('/src/core/audio.js').then(m => m.voiceState())")
+    rec(sc, 'Zettel: Aufnahme startet automatisch', v and v['src'] == 'ida_01_zettel.mp3' and not v['paused'], str(v))
+    await g.click('.note-card .btn-brass', 400)
+    await g.teleport('e2-library', ['R1', 'R2'], ['notebook', 'fragmentA'])
+    await g.click('button.hotspot[aria-label^="Bücherregal"]', 1500)
+    v = await g.pg.evaluate("import('/src/core/audio.js').then(m => m.voiceState())")
+    rec(sc, 'Regal: Notiz + Aufnahme ida_02 automatisch', await g.visible('.note-card') and v and v['src'] == 'ida_02_regal.mp3' and not v['paused'], str(v))
+    await g.click('.note-card .btn-brass', 500)
+    v = await g.pg.evaluate("import('/src/core/audio.js').then(m => m.voiceState())")
+    rec(sc, 'Schließen der Notiz stoppt die Aufnahme', v['paused'])
+    t1 = await g.pg.locator('.clock-left').inner_text(); await g.pg.wait_for_timeout(2200); t2 = await g.pg.locator('.clock-left').inner_text()
+    rec(sc, 'Restzeit zählt sekundengenau herunter', t1 != t2 and t1.startswith('noch'), f'{t1} → {t2}')
+SCEN['notes'] = s_notes
 
 asyncio.run(main())

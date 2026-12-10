@@ -12,7 +12,7 @@ export function buildHud(root, handlers) {
   hands.innerHTML = '<line class="hand-h" x1="50" y1="50" x2="50" y2="31"/><line class="hand-m" x1="50" y1="50" x2="50" y2="20"/><circle cx="50" cy="50" r="3"/>';
   els.clock = h('div', { class: 'hud-clock', role: 'timer', 'aria-label': t('ui.clock') },
     h('div', { class: 'clock-face' }, h('img', { src: 'assets/img/ui/tower-clock.webp', alt: '' }), hands),
-    h('span', { class: 'clock-label', text: '23:30' }));
+    h('span', { class: 'clock-label', text: '23:30' }), h('span', { class: 'clock-left' }));
   els.hands = hands;
 
   els.notebook = h('button', { class: 'hud-notebook', type: 'button', 'aria-label': t('ui.notebook'), title: t('ui.notebook'), hidden: true, onclick: handlers.notebook },
@@ -35,6 +35,10 @@ export function updateHud(state, { inRoom, inCloseup, glowNotebook }) {
   els.hands.querySelector('.hand-m').setAttribute('transform', `rotate(${min * 6} 50 50)`);
   const label = state.clock.startedAt ? tt.label : '23:30';
   els.clock.querySelector('.clock-label').textContent = label;
+  // Restzeit sekundengenau, damit sichtbar ist, dass die Zeit läuft
+  const left = CONFIG.clock.durationMinutes * 60 - Math.floor(tt.minutes * 60);
+  els.clock.querySelector('.clock-left').textContent = !state.clock.startedAt ? '' : left > 0
+    ? `${t('ui.timeLeft')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : t('ui.timeOver');
   els.clock.setAttribute('aria-label', `${t('ui.clock')}: ${label}`);
   els.clock.classList.toggle('warn', tt.minutes >= CONFIG.clock.warnFromMinute && !tt.overtime);
   els.clock.classList.toggle('overtime', tt.overtime);

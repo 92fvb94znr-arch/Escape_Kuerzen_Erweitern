@@ -46,14 +46,19 @@ async function loadVoices() {
       const buf = await res.arrayBuffer();
       voiceBuffers.set(id, await ctx.decodeAudioData(buf));
       document.dispatchEvent(new CustomEvent('voice-available', { detail: id }));
+      // Wurde die Aufnahme schon verlangt, während sie noch lud (z. B. erste Prologkarte), jetzt abspielen
+      if (pending && pending.id === id && Date.now() - pending.at < 4000) { pending = null; playVoice(id); }
     } catch { /* Datei fehlt: Text bleibt sichtbar, kein Lautsprecher-Symbol */ }
   }
 }
 
 export const hasVoice = (id) => voiceBuffers.has(id);
 
+let pending = null;
 export function playVoice(id) {
+  if (ctx && !voiceBuffers.has(id) && VOICE[id]?.present) { pending = { id, at: Date.now() }; return null; }
   if (!ctx || !voiceBuffers.has(id)) return null;
+  pending = null;
   stopVoice();
   const src = ctx.createBufferSource();
   src.buffer = voiceBuffers.get(id);
@@ -65,7 +70,7 @@ export function playVoice(id) {
   currentVoice = src;
   return src;
 }
-export function stopVoice() { try { currentVoice?.stop(); } catch {} currentVoice = null; }
+export function stopVoice() { pending = null; try { currentVoice?.stop(); } catch {} currentVoice = null; }
 
 // ---------- Synthetische Geräusche ----------
 function env(g, t, a, peak, d) {

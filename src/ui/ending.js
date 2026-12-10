@@ -25,7 +25,7 @@ export function showFinale(onDone, reduced) {
   scene().replaceChildren(wrap);
   sfx('success');
   requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('go')));
-  setTimeout(() => text.classList.add('in'), reduced ? 100 : 1200);
+  setTimeout(() => { text.classList.add('in'); if (!done) playVoice('erz_04_epilog'); }, reduced ? 100 : 1200);
   const strikes = reduced ? 3 : 12;
   for (let i = 0; i < strikes; i++) setTimeout(() => { if (!done) sfx('bell'); }, 2200 + i * 900);
   setTimeout(finish, 2200 + strikes * 900 + 1800);

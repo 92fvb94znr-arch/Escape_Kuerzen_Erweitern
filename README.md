@@ -58,7 +58,7 @@ Systemvoraussetzungen: aktuelles Safari (iPadOS/macOS), Chrome, Edge oder Firefo
 
 ## Sprachaufnahmen
 
-MP3-Dateien mit den Namen aus `src/data/audio.js` nach `assets/audio/voice/` legen und dort beim jeweiligen Eintrag `present: true` setzen. Danach `node tools/build-sw.mjs` ausführen. Fehlt eine Datei, zeigt das Spiel nur den Text.
+15 Aufnahmen liegen in `assets/audio/voice/`: Prolog und Finale (Erzählerin, spielen automatisch) sowie Idas Zettel, Notizen, Erinnerungen und Epilog (Lautsprecher-Knopf; der Epilog startet automatisch, die Mitternachtsansage beim Überziehen der Zeit ebenfalls). Eine Aufnahme ersetzen: Datei gleichen Namens überschreiben und `node tools/build-sw.mjs` ausführen. Fehlt eine Datei, beim Eintrag in `src/data/audio.js` `present: false` setzen; das Spiel zeigt dann nur den Text.
 
 ## Entwicklung
 
@@ -91,7 +91,7 @@ Ein neues Rätsel braucht: Daten in `src/data/puzzles.js`, Prüflogik in `src/ma
 
 ## Bekannte Einschränkungen
 
-- Die Sprachaufnahmen fehlen noch; alle Texte sind lesbar, die Vorlese-Knöpfe erscheinen erst mit den Dateien.
+- Ton erst nach der ersten Berührung oder dem ersten Klick (Vorgabe der Browser); auf dem iPad muss der Stummschalter aus sein.
 - Offline-Betrieb nur nach einem vollständigen Besuch über https; in der Vorschau auf claude.ai gibt es ihn nicht.
 - Kein Austausch von Spielständen zwischen Geräten; keine Auswertung für die Lehrkraft über die Urkunde und das Lehrkraft-Menü hinaus.
 - Bildschirmleser: Bedienelemente sind beschriftet und per Tastatur erreichbar, die gemalten Räume selbst werden nicht beschrieben.

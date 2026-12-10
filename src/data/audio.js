@@ -1,7 +1,7 @@
-// Audioliste. Sprachdateien sind optional: Nur Einträge mit present: true werden geladen.
-// Wenn du eine Datei nach assets/audio/voice/ legst, setze hier present auf true.
+// Audioliste. Sprachdateien liegen in assets/audio/voice/ (aufgenommen mit ElevenLabs).
+// Nur Einträge mit present: true werden geladen; für eine fehlende Datei present auf false setzen.
 // Fehlt eine Datei, zeigt das Spiel nur den Text und kein Lautsprecher-Symbol.
-const v = (name) => ({ url: `assets/audio/voice/${name}.mp3`, present: false });
+const v = (name) => ({ url: `assets/audio/voice/${name}.mp3`, present: true });
 export const VOICE = {
   erz_01_prolog_a: v('erz_01_prolog_a'),
   erz_02_prolog_b: v('erz_02_prolog_b'),

@@ -1,6 +1,6 @@
 // Automatisch erzeugt von tools/build-sw.mjs – nicht von Hand bearbeiten.
 // Offline-Betrieb: Beim ersten Besuch werden alle Spieldateien gespeichert; danach läuft das Spiel ohne Netz.
-const CACHE = 'mitternachtswerk-be36addca53c';
+const CACHE = 'mitternachtswerk-046a2102edcb';
 const FILES = [
   "./",
   "index.html",
@@ -48,6 +48,21 @@ const FILES = [
   "src/ui/puzzles/shared.js",
   "src/ui/puzzles/zenith.js",
   "src/ui/screens.js",
+  "assets/audio/voice/erz_01_prolog_a.mp3",
+  "assets/audio/voice/erz_02_prolog_b.mp3",
+  "assets/audio/voice/erz_03_prolog_c.mp3",
+  "assets/audio/voice/erz_04_epilog.mp3",
+  "assets/audio/voice/ida_01_zettel.mp3",
+  "assets/audio/voice/ida_02_regal.mp3",
+  "assets/audio/voice/ida_03_herz.mp3",
+  "assets/audio/voice/ida_04_mitternacht.mp3",
+  "assets/audio/voice/ida_05_epilog.mp3",
+  "assets/audio/voice/ida_06_bonus.mp3",
+  "assets/audio/voice/ida_07_erinnerung_1.mp3",
+  "assets/audio/voice/ida_08_erinnerung_2.mp3",
+  "assets/audio/voice/ida_09_erinnerung_3.mp3",
+  "assets/audio/voice/ida_10_erinnerung_4.mp3",
+  "assets/audio/voice/ida_11_erinnerung_5.mp3",
   "assets/fonts/atkinson-400.woff2",
   "assets/fonts/atkinson-700.woff2",
   "assets/fonts/cinzel-600.woff2",

@@ -5,8 +5,6 @@ import { logError } from './errors.js';
 
 let ctx = null, master = null, sfxBus = null, voiceBus = null, ambBus = null;
 let enabled = true;
-const voiceBuffers = new Map();   // id -> AudioBuffer (nur vorhandene Dateien)
-let currentVoice = null;
 
 /** Muss aus einer Berührung oder einem Klick heraus aufgerufen werden (iPad) */
 export function unlockAudio() {
@@ -21,7 +19,7 @@ export function unlockAudio() {
       ambBus = ctx.createGain(); ambBus.gain.value = 0.0; ambBus.connect(master);
       setEnabled(enabled);
       startAmbience();
-      loadVoices();
+      setupVoiceElement();
     }
     if (ctx.state === 'suspended') ctx.resume();
   } catch (e) { logError('Audio konnte nicht gestartet werden', e); }
@@ -30,47 +28,47 @@ export function unlockAudio() {
 export function setEnabled(on) {
   enabled = on;
   if (master) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05);
+  if (voiceEl) voiceEl.muted = !on;
 }
 
 export function suspendAudio(hidden) {
+  if (hidden) stopVoice();
   if (!ctx) return;
   if (hidden) ctx.suspend(); else ctx.resume();
 }
 
-async function loadVoices() {
-  for (const [id, v] of Object.entries(VOICE)) {
-    if (!v.present) continue;
-    try {
-      const res = await fetch(v.url);
-      if (!res.ok) continue;
-      const buf = await res.arrayBuffer();
-      voiceBuffers.set(id, await ctx.decodeAudioData(buf));
-      document.dispatchEvent(new CustomEvent('voice-available', { detail: id }));
-      // Wurde die Aufnahme schon verlangt, während sie noch lud (z. B. erste Prologkarte), jetzt abspielen
-      if (pending && pending.id === id && Date.now() - pending.at < 4000) { pending = null; playVoice(id); }
-    } catch { /* Datei fehlt: Text bleibt sichtbar, kein Lautsprecher-Symbol */ }
-  }
+// Sprachaufnahmen laufen über ein einziges <audio>-Element statt über Web Audio:
+// Safari spielt dekodierte Puffer mit 44,1 kHz in einem 48-kHz-Kontext teils zu langsam und zu tief ab.
+// Das Element wird beim ersten Antippen freigeschaltet und danach wiederverwendet (iPad-Autoplay-Regel).
+let voiceEl = null, unlocking = false;
+function setupVoiceElement() {
+  voiceEl = new Audio();
+  voiceEl.preload = 'auto';
+  voiceEl.playbackRate = 1;
+  const first = Object.values(VOICE).find((v) => v.present);
+  if (!first) return;
+  unlocking = true; voiceEl.muted = true; voiceEl.src = first.url;
+  const done = () => { if (!unlocking) return; unlocking = false; voiceEl.pause(); voiceEl.muted = !enabled; };
+  voiceEl.play().then(done).catch(done);
 }
 
-export const hasVoice = (id) => voiceBuffers.has(id);
+export const hasVoice = (id) => !!VOICE[id]?.present;
 
-let pending = null;
 export function playVoice(id) {
-  if (ctx && !voiceBuffers.has(id) && VOICE[id]?.present) { pending = { id, at: Date.now() }; return null; }
-  if (!ctx || !voiceBuffers.has(id)) return null;
-  pending = null;
+  if (!voiceEl || !VOICE[id]?.present) return null;
+  unlocking = false;
   stopVoice();
-  const src = ctx.createBufferSource();
-  src.buffer = voiceBuffers.get(id);
-  src.connect(voiceBus);
-  sfxBus.gain.setTargetAtTime(0.25, ctx.currentTime, 0.1);
-  ambBus.gain.setTargetAtTime(0.02, ctx.currentTime, 0.1);
-  src.onended = () => { sfxBus.gain.setTargetAtTime(0.7, ctx.currentTime, 0.3); ambBus.gain.setTargetAtTime(0.06, ctx.currentTime, 0.5); };
-  src.start();
-  currentVoice = src;
-  return src;
+  voiceEl.src = VOICE[id].url;
+  voiceEl.playbackRate = 1; voiceEl.defaultPlaybackRate = 1;
+  voiceEl.muted = !enabled;
+  if (ctx) { sfxBus.gain.setTargetAtTime(0.25, ctx.currentTime, 0.1); ambBus.gain.setTargetAtTime(0.02, ctx.currentTime, 0.1); }
+  voiceEl.onended = () => { if (ctx) { sfxBus.gain.setTargetAtTime(0.7, ctx.currentTime, 0.3); ambBus.gain.setTargetAtTime(0.06, ctx.currentTime, 0.5); } };
+  voiceEl.play().catch(() => {});
+  return voiceEl;
 }
-export function stopVoice() { pending = null; try { currentVoice?.stop(); } catch {} currentVoice = null; }
+/** Für Tests: Zustand der Sprachwiedergabe */
+export const voiceState = () => voiceEl && { src: voiceEl.src.split('/').pop(), paused: voiceEl.paused, time: voiceEl.currentTime, rate: voiceEl.playbackRate, muted: voiceEl.muted };
+export function stopVoice() { if (voiceEl && !voiceEl.paused) voiceEl.pause(); }
 
 // ---------- Synthetische Geräusche ----------
 function env(g, t, a, peak, d) {

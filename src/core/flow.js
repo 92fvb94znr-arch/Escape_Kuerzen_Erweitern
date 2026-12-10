@@ -53,6 +53,8 @@ export function startGame() {
   window.addEventListener('pagehide', () => { if (s().player) saveGame(s(), true); });
   document.addEventListener('visibilitychange', () => { suspendAudio(document.hidden); pauseParticles(document.hidden); });
   setInterval(tick, 1000);
+  // Antippen einer freien Stelle schließt eine Meldung
+  document.getElementById('scene').addEventListener('pointerdown', (e) => { if (!e.target.closest('.hotspot')) hideCaption(); });
   applyMotion(s().settings.reducedMotion);
   toTitle();
 }
@@ -91,13 +93,17 @@ export function enterRoom(roomId) {
   refreshHud();
 }
 
+// Meldungen zu einem Gegenstand erscheinen auf der anderen Bildschirmhälfte, damit sie ihn nicht verdecken
+const awayFrom = (hs) => (hs.shape.y + hs.shape.h / 2 > 520 ? 'top' : 'bottom');
+
 function onHotspot(hs, key) {
+  const where = awayFrom(hs);
   if (!s().used.includes(key)) store.update((x) => { x.used.push(key); });
   const a = hs.action;
   switch (a.type) {
     case 'text': {
       const solvedKey = a.textIfSolved && Object.keys(a.textIfSolved).find((id) => s().solved.includes(id));
-      caption(t(solvedKey ? a.textIfSolved[solvedKey] : a.text));
+      caption(t(solvedKey ? a.textIfSolved[solvedKey] : a.text), 6000, where);
       break;
     }
     case 'pickup': {
@@ -105,7 +111,7 @@ function onHotspot(hs, key) {
       const starts = a.startClock && !s().clock.startedAt;
       store.update((x) => { if (!x.inventory.includes(a.item)) x.inventory.push(a.item); if (starts) x.clock.startedAt = Date.now(); });
       showRoom(s(), s().room, onHotspot); applyDebug();
-      caption(t(a.text), 7000);
+      caption(t(a.text), 7000, where);
       if (starts) { lastBellMinute = 0; setTimeout(() => { sfx('bell'); flashClock(); }, 500); }
       break;
     }
@@ -116,18 +122,18 @@ function onHotspot(hs, key) {
       if (!s().found.includes(a.memory)) {
         sfx('secret');
         store.update((x) => x.found.push(a.memory));
-        caption(t(a.text));
+        caption(t(a.text), 6000, where);
         const mem = MEMORIES.find((m) => m.id === a.memory);
         setTimeout(() => showNote({ title: mem.title, text: mem.text, voice: mem.voice }), 900);
-      } else caption(t(a.emptyText));
+      } else caption(t(a.emptyText), 6000, where);
       break;
     case 'puzzleDoor':
-      if (s().solved.includes(a.puzzle)) { caption(t(a.openText), 2500); setTimeout(() => goUp(a.exit), 1200); }
-      else if (!cond(a.requires, s())) caption(t(a.lockedText));
+      if (s().solved.includes(a.puzzle)) { caption(t(a.openText), 2500, where); setTimeout(() => goUp(a.exit), 1200); }
+      else if (!cond(a.requires, s())) caption(t(a.lockedText), 6000, where);
       else openCloseup(a.closeup);
       break;
     case 'closeup':
-      if (cond(a.requires, s())) openCloseup(a.closeup); else caption(t(a.lockedText));
+      if (cond(a.requires, s())) openCloseup(a.closeup); else caption(t(a.lockedText), 6000, where);
       break;
   }
 }

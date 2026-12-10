@@ -71,6 +71,7 @@ let captionTimer = null;
 export function caption(text, ms = 6000, pos = 'bottom') {
   const layer = document.getElementById('caption');
   layer.classList.toggle('side', pos === 'side');
+  layer.classList.toggle('top', pos === 'top');
   layer.replaceChildren(h('p', {}, richText(text)));
   layer.classList.add('show');
   clearTimeout(captionTimer);

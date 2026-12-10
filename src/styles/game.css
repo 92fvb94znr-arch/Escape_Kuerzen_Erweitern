@@ -582,3 +582,4 @@ body.proof-open .hud-back { display: none !important; }
 .nb-floor-extra { grid-column: 2; justify-content: space-between; }
 .nb-go { min-height: 36px; padding: 2px 12px; }
 .nb-tower { gap: 6px; }
+#caption.top { top: 215px; bottom: auto; }

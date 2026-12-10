@@ -7,6 +7,9 @@ import { t } from '../data/texts.de.js';
 import { MEMORIES, HEART_SLOTS } from '../data/items.js';
 import { ROOMS } from '../data/rooms.js';
 import { PUZZLES } from '../data/puzzles.js';
+import { fragmentSvg } from './fragments.js';
+
+const NOTE_VOICES = { 'note.zettel': 'ida_01_zettel', 'note.r3a': 'ida_02_regal', 'note.r5': 'ida_03_herz' };
 
 const TABS = [
   { id: 'task', color: '#c0392b', x: 351 },
@@ -56,12 +59,12 @@ const fmt = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Mat
 
 const CONTENT = {
   task(s) {
-    if (s.room === 'e1-gears') return [h('p', { class: 'nb-text' }, t('nb.task.e1'))];
     if (!s.inventory.includes('notebook')) return [h('p', { class: 'nb-text', text: t('nb.task.none') })];
-    return [
-      h('div', { class: 'nb-note' }, h('h4', { text: t('note.zettel.title') }), h('p', {}, richText(t('note.zettel'))), speakerButton('ida_01_zettel')),
-      s.hints.R1 ? h('div', { class: 'nb-note' }, h('h4', { text: t('note.r1.title') }), h('p', {}, richText(t('note.r1')))) : h('p', { class: 'nb-text', text: t('e0.firstTip') }),
-    ];
+    const room = ROOMS[s.room];
+    // In der Halle erscheint Idas Türnotiz erst, wenn die Tür einmal geöffnet wurde
+    const notes = (room?.task || []).filter((key) => key !== 'note.r1' || s.hints.R1);
+    if (!notes.length) return [h('p', { class: 'nb-text', text: t('e0.firstTip') })];
+    return notes.map((key) => h('div', { class: 'nb-note' }, h('h4', { text: t(`${key}.title`) }), h('p', {}, richText(t(key))), NOTE_VOICES[key] ? speakerButton(NOTE_VOICES[key]) : null));
   },
   hints(s, rerender) {
     const open = Object.keys(PUZZLES).filter((id) => s.hints[id]);
@@ -79,8 +82,9 @@ const CONTENT = {
   },
   heart(s) {
     return [h('p', { class: 'nb-text', text: t('nb.heart.intro') }),
-      h('div', { class: 'nb-slots' }, HEART_SLOTS.map((slot) => h('div', { class: 'nb-slot' + (s.inventory.includes(slot.id) ? ' filled' : '') },
-        h('span', { class: 'nb-slot-q', text: '?' }), h('span', { class: 'nb-slot-l', text: t('nb.heart.empty') }))))];
+      h('div', { class: 'nb-slots' }, HEART_SLOTS.map((slot) => s.inventory.includes(slot.id)
+        ? h('div', { class: 'nb-slot filled' }, fragmentSvg(slot), h('span', { class: 'nb-slot-l', text: `${t(slot.name)} · ${t(slot.label)}` }))
+        : h('div', { class: 'nb-slot' }, h('span', { class: 'nb-slot-q', text: '?' }), h('span', { class: 'nb-slot-l', text: t('nb.heart.empty') }))))];
   },
   map(s) {
     const current = ROOMS[s.room]?.floor ?? 0;

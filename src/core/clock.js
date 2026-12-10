@@ -4,7 +4,9 @@ import { CONFIG } from '../data/config.js';
 /** Verstrichene Spielminuten (mit Nachkommastellen) oder 0, wenn die Uhr noch nicht läuft */
 export function elapsedMinutes(state, now = Date.now()) {
   if (!state.clock.startedAt) return 0;
-  return Math.max(0, (now - state.clock.startedAt) / 60000);
+  // Nach dem Finale bleibt die Uhr bei der Lösungszeit stehen
+  const end = state.clock.finishedAt || now;
+  return Math.max(0, (end - state.clock.startedAt) / 60000);
 }
 
 /** Uhrzeit im Turm als { h, m, s, overtime, label } */

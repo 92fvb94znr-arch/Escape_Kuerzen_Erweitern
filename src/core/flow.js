@@ -1,4 +1,4 @@
-// Spielablauf: Zustandsautomat zwischen Titel, Prolog, Raum, Nahansicht, Übergang und Vorschau.
+// Spielablauf: Zustandsautomat zwischen Titel, Prolog, Raum, Nahansicht, Übergang, Herzteil und Ende.
 // Rätsel, Ausgänge und Texte kommen ausschließlich aus src/data/ und src/ui/puzzles/index.js.
 import { store, createInitialState } from './state.js';
 import { saveGame, deleteSave, loadGame } from './save.js';
@@ -12,19 +12,21 @@ import { caption, hideCaption, showNote } from '../ui/components.js';
 import { buildHud, updateHud, flashClock } from '../ui/hud.js';
 import { openNotebook } from '../ui/notebook.js';
 import { openSettings, openTeacher } from '../ui/dialogs.js';
-import { showTitle, showProlog, showRoom, showCloseup, playTransition, showPreview } from '../ui/screens.js';
-import { PUZZLE_UI } from '../ui/puzzles/index.js';
+import { showTitle, showProlog, showRoom, showCloseup, playTransition, showFragment } from '../ui/screens.js';
+import { showFinale, showEpilog, showCertificate } from '../ui/ending.js';
+import { PUZZLE_UI, VIEW_UI } from '../ui/puzzles/index.js';
 import { CONFIG } from '../data/config.js';
 import { ROOMS, CLOSEUPS } from '../data/rooms.js';
 import { PUZZLES } from '../data/puzzles.js';
-import { MEMORIES } from '../data/items.js';
+import { MEMORIES, HEART_SLOTS } from '../data/items.js';
 import { t } from '../data/texts.de.js';
 
-let view = 'title';      // title | prolog | room | closeup | transition | preview
+let view = 'title';      // title | prolog | room | closeup | transition | fragment | ending
 let glow = false;
+let openCloseupId = null;
 let lastBellMinute = -1, lastStutter = 0;
 const s = () => store.state;
-const inGame = () => ['room', 'closeup', 'preview'].includes(view) && !!s().player;
+const inGame = () => ['room', 'closeup'].includes(view) && !!s().player;
 const unsolvedHere = () => Object.values(PUZZLES).filter((p) => p.room === s().room && !s().solved.includes(p.id));
 
 export function startGame() {
@@ -63,7 +65,8 @@ function resume() {
   lastBellMinute = Math.floor(elapsedMinutes(s()));
   const p = s().phase;
   if (p === 'prolog') toProlog();
-  else if (p === 'preview') toPreview(s().room);
+  else if (p === 'finale' || p === 'epilog') toEpilog();
+  else if (p === 'certificate') toCertificate();
   else enterRoom(s().room);
 }
 
@@ -73,7 +76,6 @@ function toProlog() {
 }
 
 export function enterRoom(roomId) {
-  if (ROOMS[roomId]?.preview) return toPreview(roomId);
   view = 'room'; clearTargets(); hideCaption();
   store.update((x) => { x.room = roomId; x.phase = 'room'; if (!x.visited.includes(roomId)) x.visited.push(roomId); });
   showRoom(s(), roomId, onHotspot);
@@ -125,10 +127,11 @@ function onHotspot(hs, key) {
 
 function openCloseup(id) {
   const cu = CLOSEUPS[id];
-  const puzzle = PUZZLES[cu.puzzle];
-  const mount = PUZZLE_UI[puzzle.type];
-  if (!mount) throw new Error(`Keine Oberfläche für Rätseltyp ${puzzle.type}`);
-  view = 'closeup'; hideCaption();
+  // Bei mehrstufigen Nahansichten (Sternwarte) gilt die erste noch offene Aufgabe
+  const puzzle = PUZZLES[cu.puzzles.find((p) => !s().solved.includes(p)) || cu.puzzles[cu.puzzles.length - 1]];
+  const mount = cu.view ? VIEW_UI[cu.view] : PUZZLE_UI[puzzle.type];
+  if (!mount) throw new Error(`Keine Oberfläche für ${cu.view || puzzle.type}`);
+  view = 'closeup'; openCloseupId = id; hideCaption();
   store.update((x) => openPuzzle(x, puzzle.id));
   const ui = showCloseup(cu);
   mount(ui, puzzle, cu, {
@@ -141,13 +144,49 @@ function openCloseup(id) {
 function leaveCloseup() { cancelSelection(); enterRoom(s().room); }
 
 function solvePuzzle(id, skipped) {
+  const puzzle = PUZZLES[id];
+  const grant = puzzle.onSolve?.grant;
   store.update((x) => {
     if (!x.solved.includes(id)) x.solved.push(id);
     if (skipped && !x.teacher.skipped.includes(id)) x.teacher.skipped.push(id);
+    if (grant && !x.inventory.includes(grant)) x.inventory.push(grant);
+    // Überspringen von R5 durch die Lehrkraft: fehlende Herzteile gelten als gefunden
+    if (puzzle.onSolve?.finale) for (const f of puzzle.fragments || []) if (!x.inventory.includes(f.item)) x.inventory.push(f.item);
   });
   glow = false;
-  const exit = PUZZLES[id].onSolve?.exit;
-  if (exit) goUp(exit); else enterRoom(s().room);
+  const next = () => {
+    if (puzzle.onSolve?.finale) return toFinale();
+    const exit = puzzle.onSolve?.exit;
+    if (exit) return goUp(exit);
+    // Weitere Aufgabe in derselben Nahansicht (Sternwarte R4a → R4b → R4c)
+    const cu = CLOSEUPS[openCloseupId];
+    if (view === 'closeup' && cu && cu.room === s().room && cu.puzzles.some((p) => !s().solved.includes(p))) return openCloseup(openCloseupId);
+    enterRoom(s().room);
+  };
+  if (grant) { view = 'fragment'; refreshHud(); showFragment(HEART_SLOTS.find((h) => h.id === grant), next); }
+  else next();
+}
+
+function toFinale() {
+  view = 'ending'; clearTargets(); hideCaption();
+  store.update((x) => { x.phase = 'finale'; if (x.clock.startedAt && !x.clock.finishedAt) x.clock.finishedAt = Date.now(); });
+  saveGame(s(), true);
+  refreshHud();
+  showFinale(() => toEpilog(), s().settings.reducedMotion);
+}
+
+function toEpilog() {
+  view = 'ending'; hideCaption();
+  store.update((x) => { x.phase = 'epilog'; });
+  refreshHud();
+  showEpilog(s(), () => toCertificate());
+}
+
+function toCertificate() {
+  view = 'ending';
+  store.update((x) => { x.phase = 'certificate'; });
+  refreshHud();
+  showCertificate(s(), { onNewGame: newGame });
 }
 
 function goUp(exitId) {
@@ -155,13 +194,6 @@ function goUp(exitId) {
   if (!exit) return;
   view = 'transition'; clearTargets(); hideCaption(); refreshHud();
   playTransition(exit.label, () => enterRoom(exit.to), s().settings.reducedMotion);
-}
-
-function toPreview(roomId) {
-  view = 'preview';
-  store.update((x) => { x.phase = 'preview'; x.room = roomId; if (!x.visited.includes(roomId)) x.visited.push(roomId); });
-  showPreview({ onBack: () => enterRoom('e0-hall'), onNew: newGame });
-  refreshHud();
 }
 
 function newGame() {
@@ -177,7 +209,7 @@ function applyDebug() { document.body.classList.toggle('debug', !!s().settings.d
 function applyMotion(on) { setReducedMotion(on); document.body.classList.toggle('reduced-motion', !!on); }
 
 function refreshHud() {
-  updateHud(s(), { inRoom: ['room', 'closeup', 'preview'].includes(view), inCloseup: view === 'closeup', glowNotebook: glow });
+  updateHud(s(), { inRoom: ['room', 'closeup'].includes(view), inCloseup: view === 'closeup', glowNotebook: glow });
 }
 
 function tick() {

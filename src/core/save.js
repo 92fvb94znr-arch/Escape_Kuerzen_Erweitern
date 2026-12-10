@@ -30,7 +30,7 @@ function sanitize(raw) {
   for (const id of Object.keys(base.puzzles)) if (raw.puzzles && typeof raw.puzzles[id] === 'object') out.puzzles[id] = { ...base.puzzles[id], ...raw.puzzles[id] };
   if (typeof out.player !== 'string') out.player = '';
   out.player = out.player.slice(0, CONFIG.playerName.maxLength);
-  if (!['title', 'prolog', 'room', 'preview'].includes(out.phase)) out.phase = 'room';
+  if (!['title', 'prolog', 'room', 'finale', 'epilog', 'certificate'].includes(out.phase)) out.phase = 'room';
   return out;
 }
 

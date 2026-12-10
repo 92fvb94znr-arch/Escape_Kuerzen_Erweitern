@@ -1,5 +1,6 @@
-// Bildschirme: Titel, Prolog, Raum, Nahansicht, Übergang, Vorschau.
-import { h, caption } from './components.js';
+// Bildschirme: Titel, Prolog, Raum, Nahansicht, Übergang, Herzteil-Fund.
+import { h, caption, overlay } from './components.js';
+import { fragmentSvg } from './fragments.js';
 import { mosaicSvg } from './mosaic.js';
 import { playVoice, stopVoice, sfx } from '../core/audio.js';
 import { check as cond } from '../core/conditions.js';
@@ -69,7 +70,9 @@ export function showProlog(state, onDone) {
 // ---------- Raum ----------
 export function showRoom(state, roomId, onHotspot) {
   const room = ROOMS[roomId];
-  const solvedAll = room.mosaic && state.solved.includes(room.mosaic.puzzle);
+  // Ein Raum wird hell, sobald alle seine Rätsel gelöst sind
+  const roomPuzzles = Object.values(PUZZLES).filter((p) => p.room === roomId);
+  const solvedAll = roomPuzzles.length > 0 && roomPuzzles.every((p) => state.solved.includes(p.id));
   setScene({ dust: 70, snowArea: room.snowArea, flowing: false });
   const layer = h('section', { class: `screen room room-${roomId} ${solvedAll ? 'light-solved' : 'light-dim'}`, 'aria-label': t(`floor.${room.floor}`) });
   layer.append(h('img', { class: 'bg', src: room.background, alt: '' }));
@@ -95,8 +98,12 @@ export function showRoom(state, roomId, onHotspot) {
 }
 
 // ---------- Nahansicht ----------
+// fit 'cover': Bild füllt die Bühne. fit 'safe': Bild vollständig im sicheren Bereich (x 240–1680),
+// dahinter dasselbe Bild unscharf, damit auf dem iPad (4:3) nichts Wichtiges abgeschnitten wird.
 export function showCloseup(closeup) {
-  const layer = h('section', { class: 'screen closeup' }, h('img', { class: 'bg', src: closeup.background, alt: '' }));
+  const layer = h('section', { class: `screen closeup fit-${closeup.fit || 'cover'}` });
+  if (closeup.fit === 'safe') layer.append(h('img', { class: 'bg backdrop', src: closeup.background, alt: '' }), h('img', { class: 'bg-safe', src: closeup.background, alt: '' }));
+  else layer.append(h('img', { class: 'bg', src: closeup.background, alt: '' }));
   const ui = h('div', { class: 'closeup-ui' });
   layer.append(ui);
   scene().replaceChildren(layer);
@@ -129,17 +136,17 @@ function pendulumSvg() {
       h('img', { class: 'pendulum-bob', src: 'assets/img/transition/pendulum-bob.webp', alt: '' })));
 }
 
-// ---------- Vorschau Ebene 1 ----------
-export function showPreview({ onBack, onNew }) {
-  setScene({ dust: 50, flowing: false });
-  scene().replaceChildren(h('section', { class: 'screen preview' },
-    h('img', { class: 'bg dim', src: ROOMS['e1-gears'].background, alt: '' }),
-    h('div', { class: 'plaque' }, h('span', { text: `${t('floor.label')} 1` }), h('strong', { text: t('preview.title') })),
-    h('div', { class: 'preview-card' },
-      h('p', { text: t('preview.text') }),
-      h('div', { class: 'preview-actions' },
-        h('button', { class: 'btn-plain', type: 'button', onclick: onNew, text: t('title.newGame') }),
-        h('button', { class: 'btn-brass', type: 'button', onclick: onBack, text: t('preview.back') })))));
+// ---------- Herzteil gefunden ----------
+export function showFragment(slot, onDone) {
+  sfx('secret');
+  overlay((close) => h('div', { class: 'fragment-reveal', role: 'dialog', 'aria-label': t('fragment.found') },
+    h('div', { class: 'fragment-rays', 'aria-hidden': 'true' }),
+    h('div', { class: 'fragment-art' }, fragmentSvg(slot)),
+    h('p', { class: 'fragment-kicker', text: t('fragment.found') }),
+    h('h2', { class: 'fragment-name', text: t(slot.name) }),
+    h('p', { class: 'fragment-label', text: t(slot.label) }),
+    h('button', { class: 'btn-brass big', type: 'button', text: t('fragment.take'), onclick: () => { sfx('page'); close(); } })),
+  { cls: 'center fragment-overlay', dismissible: false, onClose: onDone });
 }
 
 function propImages(state, room) {

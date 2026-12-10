@@ -11,7 +11,7 @@ export function createInitialState() {
   return {
     version: CONFIG.saveVersion,
     player: '',
-    phase: 'title',          // title | prolog | room | preview
+    phase: 'title',          // title | prolog | room | finale | epilog | certificate
     room: 'e0-hall',
     visited: ['e0-hall'],
     solved: [],
@@ -20,7 +20,7 @@ export function createInitialState() {
     used: [],                // bereits benutzte Hotspots (sie funkeln nicht mehr)
     puzzles,
     hints: {},               // { R1: { openedAt, revealedAt: [ts, ts, ts] } }
-    clock: { startedAt: null },
+    clock: { startedAt: null, finishedAt: null },
     teacher: { skipped: [] },
     settings: { sound: true, reducedMotion: false, debug: false },
     flags: { prologDone: false, overtimeShown: false, tipShown: false },

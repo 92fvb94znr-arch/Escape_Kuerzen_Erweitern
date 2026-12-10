@@ -30,3 +30,8 @@ preloadImages((p) => { fill.style.width = `${Math.round(p * 100)}%`; }).then(() 
   document.getElementById('loading').classList.add('done');
   startGame();
 });
+
+// Offline-Betrieb (nur über https, z. B. GitHub Pages; in Vorschau-Umgebungen nicht verfügbar)
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}

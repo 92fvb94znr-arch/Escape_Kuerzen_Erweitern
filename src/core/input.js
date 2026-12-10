@@ -62,6 +62,12 @@ export function draggable(el, id) {
     e.stopPropagation(); // nicht an ein umgebendes Ablageziel weiterreichen
     if (suppressClick) { e.preventDefault(); return; }
     if (selected && selected.el === el) { clearSelection(); return; }
+    // Gegenstand ausgewählt und ein anderer Gegenstand in einem anderen Ablageziel angetippt:
+    // das gilt als Antippen dieses Ziels (z. B. Buch zurück in die volle Ablage)
+    if (selected) {
+      const here = el.parentElement?.closest('[data-drop-id]'), from = selected.el.parentElement?.closest('[data-drop-id]');
+      if (here && targets.has(here) && here !== from) { const item = selected.id; clearSelection(); targets.get(here).onDrop(item); return; }
+    }
     clearSelection();
     selected = { el, id };
     el.classList.add('is-selected');

@@ -9,7 +9,7 @@ export const ROOMS = {
     background: 'assets/img/rooms/e0-hall.webp',
     mosaic: { x: 777, y: 315, w: 331, h: 125, puzzle: 'R1' },
     props: [
-      { id: 'ida', image: 'assets/img/characters/ida-frozen.webp', x: 404, y: 360, w: 439, h: 500, cls: 'ida' },
+      { id: 'ida', image: 'assets/img/characters/ida-frozen.webp', x: 421, y: 365, w: 422, h: 500, cls: 'ida' },
       { id: 'notebook', image: 'assets/img/items/notebook-closed.webp', x: 640, y: 872, w: 118, h: 108, rot: -12, visibleIf: { notHas: 'notebook' } },
       { id: 'note', image: 'assets/img/items/note.webp', x: 452, y: 906, w: 104, h: 100, rot: 8 },
       { id: 'shard-red', image: 'assets/img/items/shard-red.webp', x: 800, y: 900, w: 42, h: 96, rot: 62, visibleIf: { notSolved: 'R1' } },

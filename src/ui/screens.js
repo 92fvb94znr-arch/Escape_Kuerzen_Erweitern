@@ -122,23 +122,11 @@ export function playTransition(labelKey, onDone, reduced) {
 }
 
 function pendulumSvg() {
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  s.setAttribute('class', 'pendulum'); s.setAttribute('viewBox', '0 0 200 2600'); s.setAttribute('aria-hidden', 'true');
-  s.innerHTML = `<defs>
-      <linearGradient id="rod" x1="0" x2="1"><stop offset="0" stop-color="#4a3210"/><stop offset=".3" stop-color="#b98a35"/><stop offset=".48" stop-color="#ffe7a6"/><stop offset=".62" stop-color="#c8963c"/><stop offset="1" stop-color="#3d2a0d"/></linearGradient>
-      <radialGradient id="bob" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fff4c8"/><stop offset=".18" stop-color="#f0cc78"/><stop offset=".55" stop-color="#b07d2c"/><stop offset=".85" stop-color="#5e3f10"/><stop offset="1" stop-color="#3a260a"/></radialGradient>
-      <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c0"/><stop offset="1" stop-color="#6e4b15"/></linearGradient>
-    </defs>
-    <g class="swing">
-      <rect x="91" y="0" width="18" height="2350" rx="4" fill="url(#rod)"/>
-      <rect x="84" y="2330" width="32" height="40" rx="6" fill="url(#rod)"/>
-      <circle cx="100" cy="2440" r="96" fill="url(#bob)"/>
-      <circle cx="100" cy="2440" r="96" fill="none" stroke="url(#rim)" stroke-width="5" opacity=".8"/>
-      <circle cx="100" cy="2440" r="70" fill="none" stroke="#5e3f10" stroke-width="2" opacity=".45"/>
-      <ellipse cx="72" cy="2405" rx="22" ry="12" fill="#fff8e0" opacity=".55" transform="rotate(-30 72 2405)"/>
-      <path d="M90 2532 L100 2596 L110 2532 Z" fill="#7a5418"/>
-    </g>`;
-  return s;
+  // Gemaltes Pendel aus zwei Teilen: Stange (gestreckt) und Pendelkörper
+  return h('div', { class: 'pendulum', 'aria-hidden': 'true' },
+    h('div', { class: 'swing' },
+      h('img', { class: 'pendulum-rod', src: 'assets/img/transition/pendulum-rod.webp', alt: '' }),
+      h('img', { class: 'pendulum-bob', src: 'assets/img/transition/pendulum-bob.webp', alt: '' })));
 }
 
 // ---------- Vorschau Ebene 1 ----------

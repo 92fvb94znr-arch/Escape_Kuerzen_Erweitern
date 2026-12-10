@@ -14,6 +14,8 @@ export const IMAGES = [
   'assets/img/ui/notebook-open.webp',
   'assets/img/ui/tower-clock.webp',
   'assets/img/transition/shaft.webp',
+  'assets/img/transition/pendulum-rod.webp',
+  'assets/img/transition/pendulum-bob.webp',
 ];
 
 function loadOne(src, tries = 3) {

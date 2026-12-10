@@ -66,8 +66,10 @@ export function svgIcon(name) {
 
 // ---------- Bildunterschrift (Pergamentstreifen unten auf der Bühne) ----------
 let captionTimer = null;
-export function caption(text, ms = 6000) {
+/** pos: 'bottom' (Standard) oder 'side' (rechts neben der Tür, damit nichts Wichtiges verdeckt wird) */
+export function caption(text, ms = 6000, pos = 'bottom') {
   const layer = document.getElementById('caption');
+  layer.classList.toggle('side', pos === 'side');
   layer.replaceChildren(h('p', {}, richText(text)));
   layer.classList.add('show');
   clearTimeout(captionTimer);

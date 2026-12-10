@@ -38,9 +38,10 @@ export function suspendAudio(hidden) {
 }
 
 async function loadVoices() {
-  for (const [id, url] of Object.entries(VOICE)) {
+  for (const [id, v] of Object.entries(VOICE)) {
+    if (!v.present) continue;
     try {
-      const res = await fetch(url);
+      const res = await fetch(v.url);
       if (!res.ok) continue;
       const buf = await res.arrayBuffer();
       voiceBuffers.set(id, await ctx.decodeAudioData(buf));

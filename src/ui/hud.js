@@ -23,6 +23,10 @@ export function buildHud(root, handlers) {
   root.replaceChildren(els.clock, els.notebook, els.back, els.settings, els.teacher);
 }
 
+export function flashClock() {
+  els.clock.classList.remove('started'); void els.clock.offsetWidth; els.clock.classList.add('started');
+}
+
 export function updateHud(state, { inRoom, inCloseup, glowNotebook }) {
   const tt = towerTime(state);
   const hour = state.clock.startedAt ? tt.h % 12 + tt.m / 60 : 11.5;

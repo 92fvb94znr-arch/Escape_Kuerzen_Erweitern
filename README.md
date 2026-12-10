@@ -14,7 +14,7 @@ Dann im Browser `http://localhost:8080` öffnen.
 - Neuen Code festlegen: `node tools/hash-code.mjs <code>` und das Ergebnis in `src/data/config.js` bei `teacherCodeHash` eintragen.
 
 ## Sprachaufnahmen
-MP3-Dateien mit den Namen aus `src/data/audio.js` nach `assets/audio/voice/` legen. Fehlt eine Datei, zeigt das Spiel nur den Text.
+MP3-Dateien mit den Namen aus `src/data/audio.js` nach `assets/audio/voice/` legen und dort beim jeweiligen Eintrag `present: true` setzen. Fehlt eine Datei, zeigt das Spiel nur den Text.
 
 ## Tests
     node --test

@@ -1,6 +1,6 @@
 // Speichern und Laden im localStorage, mit Version, Prüfsumme und Schemaprüfung.
 import { CONFIG } from '../data/config.js';
-import { createInitialState } from './state.js';
+import { createInitialState, clone } from './state.js';
 import { logError } from './errors.js';
 
 export function fnv(str) {
@@ -17,7 +17,7 @@ export const storageAvailable = () => available;
 function sanitize(raw) {
   const base = createInitialState();
   if (!raw || typeof raw !== 'object' || raw.version !== CONFIG.saveVersion) return null;
-  const out = structuredClone(base);
+  const out = clone(base);
   for (const key of Object.keys(base)) {
     if (!(key in raw)) continue;
     const b = base[key], r = raw[key];
@@ -25,6 +25,9 @@ function sanitize(raw) {
     else if (typeof b === 'object' && b !== null) { if (r && typeof r === 'object' && !Array.isArray(r)) out[key] = { ...b, ...r }; }
     else if (typeof b === typeof r) out[key] = r;
   }
+  // Rätselzustände einzeln zusammenführen, damit neue Felder (z. B. Sperrzeit) Standardwerte behalten
+  out.puzzles = { ...base.puzzles };
+  for (const id of Object.keys(base.puzzles)) if (raw.puzzles && typeof raw.puzzles[id] === 'object') out.puzzles[id] = { ...base.puzzles[id], ...raw.puzzles[id] };
   if (typeof out.player !== 'string') out.player = '';
   out.player = out.player.slice(0, CONFIG.playerName.maxLength);
   if (!['title', 'prolog', 'room', 'preview'].includes(out.phase)) out.phase = 'room';

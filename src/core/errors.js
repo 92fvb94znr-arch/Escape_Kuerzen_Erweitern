@@ -13,6 +13,15 @@ export const getErrorLog = () => [...log];
 
 export function installErrorHandlers(show) {
   showFn = show;
-  window.addEventListener('error', (e) => { logError('Programmfehler', e.error || e.message); showFn?.(); });
-  window.addEventListener('unhandledrejection', (e) => { logError('Programmfehler (async)', e.reason); showFn?.(); });
+  // Die Fehlerkarte erscheint nur bei Fehlern aus dem eigenen Spielcode (src/…).
+  // Fremde Fehler, z. B. von Browsererweiterungen, werden nur protokolliert.
+  const own = (stack, file = '') => String(file).includes('/src/') || String(stack || '').includes('/src/');
+  window.addEventListener('error', (e) => {
+    logError('Programmfehler', e.error || e.message);
+    if (own(e.error?.stack, e.filename)) showFn?.();
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    logError('Programmfehler (async)', e.reason);
+    if (own(e.reason?.stack)) showFn?.();
+  });
 }

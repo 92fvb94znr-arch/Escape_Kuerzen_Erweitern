@@ -31,9 +31,9 @@ export const TEXTS = {
   'e0.snow': 'Die Schneeflocken hängen einfach in der Luft. Als hätte jemand die Welt angehalten.',
   'e0.matFound': 'Unter der Fußmatte liegt ein gefaltetes Blatt in Idas Handschrift.',
   'e0.matEmpty': 'Nur Staub und ein paar Krümel.',
-  'e0.doorNeedsNotebook': 'Die Tür ist verschlossen. Vielleicht verrät dir etwas in dieser Halle mehr.',
+  'e0.doorNeedsNotebook': 'Die Tür ist verschlossen. Ida muss etwas fallen gelassen haben, das dir weiterhilft. Sieh dir den Boden genau an.',
   'e0.doorOpen': 'Die Werkstatttür steht offen. Dahinter führt eine Treppe nach oben.',
-  'e0.notebookTaken': 'Idas Notizbuch. Es ist ihr aus der Hand geglitten. Du findest es jetzt unten links.',
+  'e0.notebookTaken': 'Idas Notizbuch! Du findest es jetzt unten links. Über dir tickt die Turmuhr: Noch 30 Minuten bis Mitternacht.',
   'e0.shards': 'Drei Scherben aus farbigem Glas. Sie sehen aus wie Schlüssel.',
   'e0.firstTip': 'Tippe auf alles, was dir auffällt.',
 
@@ -46,7 +46,14 @@ export const TEXTS = {
   'memory.1': 'Als kleines Mädchen habe ich mich zum ersten Mal in diesen Turm geschlichen. Das Ticken klang wie ein riesiges Herz. Von da an wusste ich: Hier gehöre ich hin.',
 
   'r1.floor': 'Am Boden vor der Tür',
-  'r1.wrong': 'Die Scherben klirren und fallen zurück auf den Boden.',
+  'r1.wrong': 'Die Scherben klirren und fallen zurück auf den Boden. Das Schloss klemmt kurz.',
+  'r1.locked': 'Das Schloss klemmt noch',
+  'r1.proofTitle': 'So passt jeder Schlüssel',
+  'r1.proofOf': 'von',
+  'r1.proofPanes': 'Scheiben',
+  'r1.proofNoReduce': 'lässt sich nicht kürzen',
+  'r1.open': 'Tür öffnen',
+  'r1.colorName': { R: 'Rot', B: 'Blau', Y: 'Gelb' },
   'r1.solved': 'Das Schloss rastet ein. Die Tür springt auf.',
   'r1.hint1': 'Zähle, wie viele Scheiben jede Farbe hat und wie viele es insgesamt sind.',
   'r1.hint2': 'Rot hat 3 von 12 Scheiben. Steht 3/12 irgendwo? Vielleicht in anderer Gestalt …',
@@ -98,6 +105,8 @@ export const TEXTS = {
   'teacher.log': 'Fehlerprotokoll',
   'teacher.logEmpty': 'Keine Fehler aufgezeichnet.',
   'teacher.stats': 'Fortschritt',
+  'teacher.wrongPairs': 'Falsche Zuordnungen',
+  'teacher.noWrong': 'keine',
 
   'clock.overtime': 'Die Glocke … Ich halte die Zeit noch ein wenig an. Mach weiter. Du schaffst das.',
 

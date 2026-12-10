@@ -1,7 +1,13 @@
 // Zentraler Spielzustand mit einfacher Benachrichtigung bei Änderungen.
 import { CONFIG } from '../data/config.js';
+import { PUZZLES } from '../data/puzzles.js';
+
+/** Tiefe Kopie über JSON (funktioniert auch in älteren Safari-Versionen ohne structuredClone) */
+export const clone = (o) => JSON.parse(JSON.stringify(o));
 
 export function createInitialState() {
+  const puzzles = {};
+  for (const p of Object.values(PUZZLES)) puzzles[p.id] = { ...clone(p.initialState || {}), fails: 0, lockUntil: 0, wrong: [] };
   return {
     version: CONFIG.saveVersion,
     player: '',
@@ -11,7 +17,8 @@ export function createInitialState() {
     solved: [],
     inventory: [],
     found: [],
-    puzzles: { R1: { placement: { k1: null, k2: null, k3: null }, fails: 0 } },
+    used: [],                // bereits benutzte Hotspots (sie funkeln nicht mehr)
+    puzzles,
     hints: {},               // { R1: { openedAt, revealedAt: [ts, ts, ts] } }
     clock: { startedAt: null },
     teacher: { skipped: [] },

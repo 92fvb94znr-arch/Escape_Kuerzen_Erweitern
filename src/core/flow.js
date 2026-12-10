@@ -1,4 +1,5 @@
 // Spielablauf: Zustandsautomat zwischen Titel, Prolog, Raum, Nahansicht, Übergang und Vorschau.
+// Rätsel, Ausgänge und Texte kommen ausschließlich aus src/data/ und src/ui/puzzles/index.js.
 import { store, createInitialState } from './state.js';
 import { saveGame, deleteSave, loadGame } from './save.js';
 import { check as cond } from './conditions.js';
@@ -8,28 +9,36 @@ import { unlockAudio, setEnabled, sfx, playVoice, suspendAudio } from './audio.j
 import { stutter, setReducedMotion, pauseParticles } from './particles.js';
 import { clearTargets, cancelSelection } from './input.js';
 import { caption, hideCaption, showNote } from '../ui/components.js';
-import { MEMORIES } from '../data/items.js';
-import { buildHud, updateHud } from '../ui/hud.js';
+import { buildHud, updateHud, flashClock } from '../ui/hud.js';
 import { openNotebook } from '../ui/notebook.js';
 import { openSettings, openTeacher } from '../ui/dialogs.js';
 import { showTitle, showProlog, showRoom, showCloseup, playTransition, showPreview } from '../ui/screens.js';
-import { mountMosaicDoor } from '../ui/puzzles/mosaic-door.js';
+import { PUZZLE_UI } from '../ui/puzzles/index.js';
 import { CONFIG } from '../data/config.js';
 import { ROOMS, CLOSEUPS } from '../data/rooms.js';
 import { PUZZLES } from '../data/puzzles.js';
+import { MEMORIES } from '../data/items.js';
 import { t } from '../data/texts.de.js';
 
 let view = 'title';      // title | prolog | room | closeup | transition | preview
 let glow = false;
 let lastBellMinute = -1, lastStutter = 0;
 const s = () => store.state;
+const inGame = () => ['room', 'closeup', 'preview'].includes(view) && !!s().player;
+const unsolvedHere = () => Object.values(PUZZLES).filter((p) => p.room === s().room && !s().solved.includes(p.id));
 
 export function startGame() {
   buildHud(document.getElementById('hud'), {
     notebook: () => { glow = false; refreshHud(); openNotebook(view === 'closeup' ? 'hints' : 'task', refreshHud); },
     back: () => leaveCloseup(),
     settings: () => openSettings({ onSound: (v) => setEnabled(v), onMotion: applyMotion, onNewGame: newGame }),
-    teacher: () => openTeacher({ canSkip: () => !s().solved.includes('R1'), skip: () => solvePuzzle('R1', true), resetClock, toggleDebug, deleteSave: () => { deleteSave(); location.reload(); } }),
+    teacher: () => openTeacher({
+      canSkip: () => inGame() && (view === 'room' || view === 'closeup') && unsolvedHere().length > 0,
+      skip: () => { const p = unsolvedHere()[0]; if (p) solvePuzzle(p.id, true); },
+      canResetClock: () => inGame() && !!s().clock.startedAt,
+      resetClock, toggleDebug,
+      deleteSave: () => { deleteSave(); location.reload(); },
+    }),
   });
   store.subscribe((state) => { if (state.player) saveGame(state); refreshHud(); });
   window.addEventListener('pagehide', () => { if (s().player) saveGame(s(), true); });
@@ -54,16 +63,17 @@ function resume() {
   lastBellMinute = Math.floor(elapsedMinutes(s()));
   const p = s().phase;
   if (p === 'prolog') toProlog();
-  else if (p === 'preview') toPreview();
+  else if (p === 'preview') toPreview(s().room);
   else enterRoom(s().room);
 }
 
 function toProlog() {
   view = 'prolog'; refreshHud();
-  showProlog(() => { store.update((x) => { x.phase = 'room'; x.flags.prologDone = true; }); enterRoom('e0-hall'); });
+  showProlog(s(), () => { store.update((x) => { x.phase = 'room'; x.flags.prologDone = true; }); enterRoom('e0-hall'); });
 }
 
 export function enterRoom(roomId) {
+  if (ROOMS[roomId]?.preview) return toPreview(roomId);
   view = 'room'; clearTargets(); hideCaption();
   store.update((x) => { x.room = roomId; x.phase = 'room'; if (!x.visited.includes(roomId)) x.visited.push(roomId); });
   showRoom(s(), roomId, onHotspot);
@@ -72,7 +82,8 @@ export function enterRoom(roomId) {
   refreshHud();
 }
 
-function onHotspot(hs) {
+function onHotspot(hs, key) {
+  if (!s().used.includes(key)) store.update((x) => { x.used.push(key); });
   const a = hs.action;
   switch (a.type) {
     case 'text': {
@@ -80,13 +91,15 @@ function onHotspot(hs) {
       caption(t(solvedKey ? a.textIfSolved[solvedKey] : a.text));
       break;
     }
-    case 'pickup':
+    case 'pickup': {
       sfx('pickup');
-      store.update((x) => { if (!x.inventory.includes(a.item)) x.inventory.push(a.item); if (a.startClock && !x.clock.startedAt) x.clock.startedAt = Date.now(); });
-      lastBellMinute = 0;
+      const starts = a.startClock && !s().clock.startedAt;
+      store.update((x) => { if (!x.inventory.includes(a.item)) x.inventory.push(a.item); if (starts) x.clock.startedAt = Date.now(); });
       showRoom(s(), s().room, onHotspot); applyDebug();
-      caption(t(a.text));
+      caption(t(a.text), 7000);
+      if (starts) { lastBellMinute = 0; setTimeout(() => { sfx('bell'); flashClock(); }, 500); }
       break;
+    }
     case 'note':
       showNote({ title: a.title, text: a.text, voice: a.voice });
       break;
@@ -99,10 +112,10 @@ function onHotspot(hs) {
         setTimeout(() => showNote({ title: mem.title, text: mem.text, voice: mem.voice }), 900);
       } else caption(t(a.emptyText));
       break;
-    case 'door':
-      if (s().solved.includes('R1')) { caption(t('e0.doorOpen'), 2500); setTimeout(() => goUp(), 1200); }
-      else if (!s().inventory.includes('notebook')) caption(t('e0.doorNeedsNotebook'));
-      else openCloseup('c7-door');
+    case 'puzzleDoor':
+      if (s().solved.includes(a.puzzle)) { caption(t(a.openText), 2500); setTimeout(() => goUp(a.exit), 1200); }
+      else if (!cond(a.requires, s())) caption(t(a.lockedText));
+      else openCloseup(a.closeup);
       break;
     case 'closeup':
       if (cond(a.requires, s())) openCloseup(a.closeup); else caption(t(a.lockedText));
@@ -113,10 +126,12 @@ function onHotspot(hs) {
 function openCloseup(id) {
   const cu = CLOSEUPS[id];
   const puzzle = PUZZLES[cu.puzzle];
+  const mount = PUZZLE_UI[puzzle.type];
+  if (!mount) throw new Error(`Keine Oberfläche für Rätseltyp ${puzzle.type}`);
   view = 'closeup'; hideCaption();
   store.update((x) => openPuzzle(x, puzzle.id));
   const ui = showCloseup(cu);
-  mountMosaicDoor(ui, puzzle, cu, {
+  mount(ui, puzzle, cu, {
     onSolved: () => solvePuzzle(puzzle.id, false),
     onFail: (fails) => { if (fails >= CONFIG.hints.glowAfterFails && hintStatus(s(), puzzle.id)?.ready) { glow = true; refreshHud(); } },
   });
@@ -131,17 +146,20 @@ function solvePuzzle(id, skipped) {
     if (skipped && !x.teacher.skipped.includes(id)) x.teacher.skipped.push(id);
   });
   glow = false;
-  goUp();
+  const exit = PUZZLES[id].onSolve?.exit;
+  if (exit) goUp(exit); else enterRoom(s().room);
 }
 
-function goUp() {
+function goUp(exitId) {
+  const exit = ROOMS[s().room]?.exits?.[exitId];
+  if (!exit) return;
   view = 'transition'; clearTargets(); hideCaption(); refreshHud();
-  playTransition(() => toPreview(), s().settings.reducedMotion);
+  playTransition(exit.label, () => enterRoom(exit.to), s().settings.reducedMotion);
 }
 
-function toPreview() {
+function toPreview(roomId) {
   view = 'preview';
-  store.update((x) => { x.phase = 'preview'; x.room = 'e1-gears'; if (!x.visited.includes('e1-gears')) x.visited.push('e1-gears'); });
+  store.update((x) => { x.phase = 'preview'; x.room = roomId; if (!x.visited.includes(roomId)) x.visited.push(roomId); });
   showPreview({ onBack: () => enterRoom('e0-hall'), onNew: newGame });
   refreshHud();
 }
@@ -164,7 +182,7 @@ function refreshHud() {
 
 function tick() {
   refreshHud();
-  if (!s().clock.startedAt || !['room', 'closeup', 'preview'].includes(view)) return;
+  if (!s().clock.startedAt || !inGame()) return;
   const e = elapsedMinutes(s());
   const minute = Math.floor(e);
   if (minute !== lastBellMinute) {

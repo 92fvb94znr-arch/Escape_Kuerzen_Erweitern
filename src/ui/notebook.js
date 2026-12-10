@@ -87,7 +87,8 @@ const CONTENT = {
     const floors = [4, 3, 2, 1, 0].map((f) => {
       const roomId = Object.keys(ROOMS).find((r) => ROOMS[r].floor === f);
       const known = roomId && s.visited.includes(roomId);
-      const solved = f === 0 && s.solved.includes('R1');
+      const floorPuzzles = Object.values(PUZZLES).filter((p) => ROOMS[p.room]?.floor === f);
+      const solved = floorPuzzles.length > 0 && floorPuzzles.every((p) => s.solved.includes(p.id));
       return h('li', { class: `nb-floor${f === current ? ' here' : ''}${known ? '' : ' unknown'}` },
         h('span', { class: 'nb-floor-n', text: `${t('floor.label')} ${f}` }),
         h('span', { class: 'nb-floor-name', text: known ? t(`floor.${f}`) : t('floor.unknown') }),

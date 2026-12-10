@@ -41,7 +41,7 @@ export function showTitle({ saved, onNew, onContinue }) {
 }
 
 // ---------- Prolog ----------
-export function showProlog(onDone) {
+export function showProlog(state, onDone) {
   setScene({ dust: 60 });
   const cards = [['prolog.1', 'erz_01_prolog_a'], ['prolog.2', 'erz_02_prolog_b'], ['prolog.3', 'erz_03_prolog_c']];
   let i = 0;
@@ -57,8 +57,10 @@ export function showProlog(onDone) {
     playVoice(cards[i][1]);
   };
   next.onclick = () => { sfx('tap'); if (i < cards.length - 1) { i++; show(); } else { stopVoice(); onDone(); } };
+  const props = h('div', { class: 'prolog-props' }, ...propImages(state, ROOMS['e0-hall']));
   scene().replaceChildren(h('section', { class: 'screen prolog-screen' },
-    h('img', { class: 'bg dim', src: ROOMS['e0-hall'].background, alt: '' }),
+    h('img', { class: 'bg dim', src: ROOMS['e0-hall'].background, alt: '' }), props,
+    h('div', { class: 'prolog-shade' }),
     h('div', { class: 'prolog-box' }, dots, text, h('div', { class: 'prolog-actions' }, skip, next))));
   show();
   next.focus({ preventScroll: true });
@@ -76,15 +78,17 @@ export function showRoom(state, roomId, onHotspot) {
     if (solvedAll) { m.classList.add('all-lit'); m.querySelectorAll('.pane').forEach((p) => p.classList.add('lit')); }
     layer.append(h('div', { class: 'room-mosaic', style: box(room.mosaic) }, m));
   }
-  for (const p of room.props) {
-    if (!cond(p.visibleIf, state)) continue;
-    layer.append(h('img', { class: `prop ${p.cls || ''}`, src: p.image, alt: '', style: { ...box(p), transform: p.rot ? `rotate(${p.rot}deg)` : '' } }));
-  }
+  layer.append(...propImages(state, room));
   const spots = h('div', { class: 'hotspots' });
-  for (const hs of room.hotspots) {
-    if (!cond(hs.visibleIf, state)) continue;
-    spots.append(h('button', { class: 'hotspot', type: 'button', 'aria-label': hs.label, title: hs.label, style: box(hs.shape), onclick: () => { sfx('tap'); onHotspot(hs); } }));
-  }
+  room.hotspots.forEach((hs, i) => {
+    if (!cond(hs.visibleIf, state)) return;
+    const key = `${roomId}:${hs.id}`;
+    const [sx, sy] = hs.sparkle || [0.5, 0.5];
+    const btn = h('button', { class: `hotspot${state.used.includes(key) ? ' used' : ''}`, type: 'button', 'aria-label': hs.label, title: hs.label,
+      style: { ...box(hs.shape), '--sx': `${sx * 100}%`, '--sy': `${sy * 100}%`, '--sd': `${(i * 1.7) % 9}s` },
+      onclick: () => { sfx('tap'); btn.classList.add('used'); onHotspot(hs, key); } });
+    spots.append(btn);
+  });
   layer.append(spots);
   scene().replaceChildren(layer);
   if (!state.flags.tipShown) setTimeout(() => caption(t('e0.firstTip'), 5000), 600);
@@ -100,12 +104,12 @@ export function showCloseup(closeup) {
 }
 
 // ---------- Übergang durch den Pendelschacht ----------
-export function playTransition(onDone, reduced) {
+export function playTransition(labelKey, onDone, reduced) {
   sfx('whoosh');
   const shaft = h('div', { class: 'shaft' },
     h('img', { src: 'assets/img/transition/shaft.webp', alt: '' }),
     pendulumSvg());
-  const label = h('p', { class: 'shaft-label', text: t('transition.floor1') });
+  const label = h('p', { class: 'shaft-label', text: t(labelKey) });
   const wrap = h('section', { class: 'screen transition', role: 'presentation' }, shaft, label);
   let done = false;
   const finish = () => { if (done) return; done = true; onDone(); };
@@ -120,9 +124,20 @@ export function playTransition(onDone, reduced) {
 function pendulumSvg() {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('class', 'pendulum'); s.setAttribute('viewBox', '0 0 200 2600'); s.setAttribute('aria-hidden', 'true');
-  s.innerHTML = `<defs><linearGradient id="rod" x1="0" x2="1"><stop offset="0" stop-color="#7a5418"/><stop offset=".5" stop-color="#f3d07a"/><stop offset="1" stop-color="#7a5418"/></linearGradient>
-    <radialGradient id="bob" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#c8922f"/><stop offset="1" stop-color="#5a3a0e"/></radialGradient></defs>
-    <g class="swing"><rect x="93" y="0" width="14" height="2380" fill="url(#rod)"/><circle cx="100" cy="2440" r="92" fill="url(#bob)"/><path d="M92 2526 L100 2590 L108 2526 Z" fill="#8a611c"/></g>`;
+  s.innerHTML = `<defs>
+      <linearGradient id="rod" x1="0" x2="1"><stop offset="0" stop-color="#4a3210"/><stop offset=".3" stop-color="#b98a35"/><stop offset=".48" stop-color="#ffe7a6"/><stop offset=".62" stop-color="#c8963c"/><stop offset="1" stop-color="#3d2a0d"/></linearGradient>
+      <radialGradient id="bob" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fff4c8"/><stop offset=".18" stop-color="#f0cc78"/><stop offset=".55" stop-color="#b07d2c"/><stop offset=".85" stop-color="#5e3f10"/><stop offset="1" stop-color="#3a260a"/></radialGradient>
+      <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c0"/><stop offset="1" stop-color="#6e4b15"/></linearGradient>
+    </defs>
+    <g class="swing">
+      <rect x="91" y="0" width="18" height="2350" rx="4" fill="url(#rod)"/>
+      <rect x="84" y="2330" width="32" height="40" rx="6" fill="url(#rod)"/>
+      <circle cx="100" cy="2440" r="96" fill="url(#bob)"/>
+      <circle cx="100" cy="2440" r="96" fill="none" stroke="url(#rim)" stroke-width="5" opacity=".8"/>
+      <circle cx="100" cy="2440" r="70" fill="none" stroke="#5e3f10" stroke-width="2" opacity=".45"/>
+      <ellipse cx="72" cy="2405" rx="22" ry="12" fill="#fff8e0" opacity=".55" transform="rotate(-30 72 2405)"/>
+      <path d="M90 2532 L100 2596 L110 2532 Z" fill="#7a5418"/>
+    </g>`;
   return s;
 }
 
@@ -137,6 +152,11 @@ export function showPreview({ onBack, onNew }) {
       h('div', { class: 'preview-actions' },
         h('button', { class: 'btn-plain', type: 'button', onclick: onNew, text: t('title.newGame') }),
         h('button', { class: 'btn-brass', type: 'button', onclick: onBack, text: t('preview.back') })))));
+}
+
+function propImages(state, room) {
+  return room.props.filter((p) => cond(p.visibleIf, state))
+    .map((p) => h('img', { class: `prop ${p.cls || ''}`, src: p.image, alt: '', style: { ...box(p), transform: p.rot ? `rotate(${p.rot}deg)` : '' } }));
 }
 
 const box = (r) => ({ left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });

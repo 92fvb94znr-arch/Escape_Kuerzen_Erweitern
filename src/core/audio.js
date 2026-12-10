@@ -12,7 +12,8 @@ export function unlockAudio() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      ctx = new AC();
+      // Gleiche Abtastrate wie die Audiodateien (44,1 kHz): vermeidet falsches Tempo beim Umrechnen in Safari
+      try { ctx = new AC({ sampleRate: 44100 }); } catch { ctx = new AC(); }
       master = ctx.createGain(); master.connect(ctx.destination);
       sfxBus = ctx.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(master);
       voiceBus = ctx.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
@@ -20,6 +21,7 @@ export function unlockAudio() {
       setEnabled(enabled);
       startAmbience();
       setupVoiceElement();
+      loadSfx();
     }
     if (ctx.state === 'suspended') ctx.resume();
   } catch (e) { logError('Audio konnte nicht gestartet werden', e); }
@@ -107,19 +109,51 @@ const SOUNDS = {
   secret: (t) => { [784, 988, 1175].forEach((f, i) => tone(f, 'triangle', t + i * 0.1, 0.5, 0.06)); },
 };
 
+// Aufgenommene Geräusche (ElevenLabs) mit Lautstärke je Geräusch; bis sie geladen sind, klingen die synthetischen
+const SFX_FILES = { tap: 0.35, pickup: 0.7, place: 0.5, wrong: 0.55, pane: 0.4, unlock: 0.55, success: 0.65, bell: 0.6, page: 0.45, whoosh: 0.5, secret: 0.5 };
+const sfxBuffers = new Map();
+async function loadSfx() {
+  const load = async (name) => {
+    const res = await fetch(`assets/audio/sfx/${name}.mp3`);
+    if (!res.ok) throw new Error(name);
+    return ctx.decodeAudioData(await res.arrayBuffer());
+  };
+  for (const name of Object.keys(SFX_FILES)) {
+    try { sfxBuffers.set(name, await load(name)); } catch { /* synthetischer Ersatz bleibt */ }
+  }
+  try { startAmbienceLoop(await load('ambience')); } catch { /* summende Ersatz-Atmosphäre bleibt */ }
+}
+
 export function sfx(name) {
-  if (!ctx || !enabled || !SOUNDS[name]) return;
-  try { SOUNDS[name](ctx.currentTime + 0.01); } catch (e) { logError('Geräusch fehlgeschlagen', e); }
+  if (!ctx || !enabled) return;
+  try {
+    const buf = sfxBuffers.get(name);
+    if (buf) {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; g.gain.value = SFX_FILES[name]; src.connect(g); g.connect(sfxBus); src.start();
+    } else if (SOUNDS[name]) SOUNDS[name](ctx.currentTime + 0.01);
+  } catch (e) { logError('Geräusch fehlgeschlagen', e); }
+}
+
+// Turm-Atmosphäre (Ticken, Wind) als nahtlose Schleife; ersetzt das synthetische Summen
+let humGain = null;
+function startAmbienceLoop(buf) {
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = buf; src.loop = true; g.gain.value = 0;
+  src.connect(g); g.connect(ambBus); src.start();
+  g.gain.setTargetAtTime(4, ctx.currentTime, 2);          // ambBus steht auf 0,06 → effektiv etwa 0,24
+  if (humGain) humGain.gain.setTargetAtTime(0, ctx.currentTime, 1.5);
 }
 
 // Leises Summen des Zeitstillstands
 function startAmbience() {
   const t = ctx.currentTime;
+  humGain = ctx.createGain(); humGain.connect(ambBus);
   [55, 82.4, 110.2].forEach((f, i) => {
     const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
     o.type = 'sine'; o.frequency.value = f; g.gain.value = 0.25 / (i + 1);
     lfo.frequency.value = 0.07 + i * 0.05; lg.gain.value = 0.12 / (i + 1);
-    lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(ambBus); o.start(t); lfo.start(t);
+    lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(humGain); o.start(t); lfo.start(t);
   });
   ambBus.gain.setTargetAtTime(0.06, t, 2);
 }

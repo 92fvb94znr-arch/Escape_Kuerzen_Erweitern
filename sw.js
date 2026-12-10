@@ -1,6 +1,6 @@
 // Automatisch erzeugt von tools/build-sw.mjs – nicht von Hand bearbeiten.
 // Offline-Betrieb: Beim ersten Besuch werden alle Spieldateien gespeichert; danach läuft das Spiel ohne Netz.
-const CACHE = 'mitternachtswerk-b82b7183764b';
+const CACHE = 'mitternachtswerk-c7a6f8244766';
 const FILES = [
   "./",
   "index.html",
@@ -48,6 +48,18 @@ const FILES = [
   "src/ui/puzzles/shared.js",
   "src/ui/puzzles/zenith.js",
   "src/ui/screens.js",
+  "assets/audio/sfx/ambience.mp3",
+  "assets/audio/sfx/bell.mp3",
+  "assets/audio/sfx/page.mp3",
+  "assets/audio/sfx/pane.mp3",
+  "assets/audio/sfx/pickup.mp3",
+  "assets/audio/sfx/place.mp3",
+  "assets/audio/sfx/secret.mp3",
+  "assets/audio/sfx/success.mp3",
+  "assets/audio/sfx/tap.mp3",
+  "assets/audio/sfx/unlock.mp3",
+  "assets/audio/sfx/whoosh.mp3",
+  "assets/audio/sfx/wrong.mp3",
   "assets/audio/voice/erz_01_prolog_a.mp3",
   "assets/audio/voice/erz_02_prolog_b.mp3",
   "assets/audio/voice/erz_03_prolog_c.mp3",

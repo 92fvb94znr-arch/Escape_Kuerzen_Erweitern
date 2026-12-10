@@ -48,6 +48,7 @@ Kritische Fehler (Absturz, Softlock, falsche Mathematik, Datenverlust) wurden ni
 
     node --test                                   # Mathematik und Daten
     python3 tests/e2e/mathqa.py                   # unabhängige Nachrechnung in Python
+    node tests/e2e/exhaustive.mjs                 # alle Eingaben gegen die Lösungskontrollen
     python3 -m http.server 8765 &                 # im Projektordner
     python3 tests/e2e/qa.py 1280 720 laptop        # braucht: pip install playwright && playwright install chromium
     python3 tests/e2e/qa.py 1024 768 ipad

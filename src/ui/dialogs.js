@@ -16,12 +16,13 @@ function toggleRow(label, getValue, setValue) {
   return h('div', { class: 'setting-row' }, h('span', { text: label }), btn);
 }
 
-export function openSettings({ onSound, onMotion, onNewGame }) {
+export function openSettings({ onSound, onMusic, onMotion, onNewGame }) {
   const s = () => store.state.settings;
   dialog({
     title: t('ui.settings'),
     body: h('div', { class: 'settings' },
       toggleRow(t('settings.sound'), () => s().sound, (v) => { store.update((x) => { x.settings.sound = v; }, 'settings'); onSound(v); }),
+      toggleRow(t('settings.music'), () => s().music !== false, (v) => { store.update((x) => { x.settings.music = v; }, 'settings'); onMusic?.(v); }),
       toggleRow(t('settings.motion'), () => s().reducedMotion, (v) => { store.update((x) => { x.settings.reducedMotion = v; }, 'settings'); onMotion(v); })),
     actions: [
       { label: t('settings.newGame'), onClick: () => confirmNew(onNewGame) },

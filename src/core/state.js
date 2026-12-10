@@ -22,7 +22,7 @@ export function createInitialState() {
     hints: {},               // { R1: { openedAt, revealedAt: [ts, ts, ts] } }
     clock: { startedAt: null, finishedAt: null },
     teacher: { skipped: [] },
-    settings: { sound: true, reducedMotion: false, debug: false },
+    settings: { sound: true, music: true, reducedMotion: false, debug: false },
     flags: { prologDone: false, overtimeShown: false, tipShown: false },
   };
 }

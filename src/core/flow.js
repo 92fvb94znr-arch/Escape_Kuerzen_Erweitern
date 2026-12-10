@@ -5,7 +5,7 @@ import { saveGame, deleteSave, loadGame } from './save.js';
 import { check as cond } from './conditions.js';
 import { openPuzzle, hintStatus, hintsUsed } from './hints.js';
 import { elapsedMinutes, towerTime } from './clock.js';
-import { unlockAudio, setEnabled, sfx, playVoice, suspendAudio } from './audio.js';
+import { unlockAudio, setEnabled, setMusic, sfx, playVoice, suspendAudio } from './audio.js';
 import { stutter, setReducedMotion, pauseParticles } from './particles.js';
 import { clearTargets, cancelSelection } from './input.js';
 import { caption, hideCaption, showNote } from '../ui/components.js';
@@ -40,7 +40,7 @@ export function startGame() {
         { onTravel: inGame() ? (roomId) => { travelling = true; travelTo(roomId); } : null });
     },
     back: () => leaveCloseup(),
-    settings: () => openSettings({ onSound: (v) => setEnabled(v), onMotion: applyMotion, onNewGame: newGame }),
+    settings: () => openSettings({ onSound: (v) => setEnabled(v), onMusic: (v) => setMusic(v), onMotion: applyMotion, onNewGame: newGame }),
     teacher: () => openTeacher({
       canSkip: () => inGame() && (view === 'room' || view === 'closeup') && unsolvedHere().length > 0,
       skip: () => { const p = unsolvedHere()[0]; if (p) solvePuzzle(p.id, true); },
@@ -65,7 +65,7 @@ function toTitle() {
   showTitle({
     saved: saved && saved.player ? saved : null,
     onNew: (name) => { unlockAudio(); const fresh = createInitialState(); fresh.settings = { ...s().settings, debug: false }; fresh.player = name; fresh.phase = 'prolog'; store.replace(fresh); saveGame(fresh, true); toProlog(); },
-    onContinue: () => { unlockAudio(); store.replace(saved); setEnabled(saved.settings.sound); applyMotion(saved.settings.reducedMotion); resume(); },
+    onContinue: () => { setMusic(saved.settings.music !== false); unlockAudio(); store.replace(saved); setEnabled(saved.settings.sound); applyMotion(saved.settings.reducedMotion); resume(); },
   });
   refreshHud();
 }

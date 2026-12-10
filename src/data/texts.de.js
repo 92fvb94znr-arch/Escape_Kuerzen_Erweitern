@@ -234,6 +234,7 @@ export const TEXTS = {
   'nb.task.none': 'Sieh dich in der Turmhalle um.',
 
   'settings.sound': 'Ton',
+  'settings.music': 'Musik',
   'settings.motion': 'Bewegung reduzieren',
   'settings.on': 'an',
   'settings.off': 'aus',

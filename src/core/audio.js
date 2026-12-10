@@ -22,6 +22,7 @@ export function unlockAudio() {
       startAmbience();
       setupVoiceElement();
       loadSfx();
+      setupMusic();
     }
     if (ctx.state === 'suspended') ctx.resume();
   } catch (e) { logError('Audio konnte nicht gestartet werden', e); }
@@ -31,10 +32,12 @@ export function setEnabled(on) {
   enabled = on;
   if (master) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05);
   if (voiceEl) voiceEl.muted = !on;
+  updateMusic();
 }
 
 export function suspendAudio(hidden) {
   if (hidden) stopVoice();
+  updateMusic();
   if (!ctx) return;
   if (hidden) ctx.suspend(); else ctx.resume();
 }
@@ -43,6 +46,22 @@ export function suspendAudio(hidden) {
 // Safari spielt dekodierte Puffer mit 44,1 kHz in einem 48-kHz-Kontext teils zu langsam und zu tief ab.
 // Das Element wird beim ersten Antippen freigeschaltet und danach wiederverwendet (iPad-Autoplay-Regel).
 let voiceEl = null, unlocking = false;
+
+// Hintergrundmusik (ruhiges Klavier) als eigenes <audio>-Element in Dauerschleife.
+// Die Datei ist bereits leise abgemischt, weil iPads die Lautstärke von <audio> nicht verändern lassen.
+let musicEl = null, musicOn = true;
+const MUSIC_URL = 'assets/audio/music/klavier.mp3', MUSIC_VOL = 0.8, MUSIC_DUCK = 0.35;
+function setupMusic() {
+  musicEl = new Audio(MUSIC_URL);
+  musicEl.loop = true; musicEl.preload = 'auto'; musicEl.volume = MUSIC_VOL;
+  updateMusic();
+}
+function updateMusic() {
+  if (!musicEl) return;
+  if (enabled && musicOn && !document.hidden) musicEl.play().catch(() => {});
+  else musicEl.pause();
+}
+export function setMusic(on) { musicOn = on; updateMusic(); }
 function setupVoiceElement() {
   voiceEl = new Audio();
   voiceEl.preload = 'auto';
@@ -64,7 +83,8 @@ export function playVoice(id) {
   voiceEl.playbackRate = 1; voiceEl.defaultPlaybackRate = 1;
   voiceEl.muted = !enabled;
   if (ctx) { sfxBus.gain.setTargetAtTime(0.25, ctx.currentTime, 0.1); ambBus.gain.setTargetAtTime(0.02, ctx.currentTime, 0.1); }
-  voiceEl.onended = () => { if (ctx) { sfxBus.gain.setTargetAtTime(0.7, ctx.currentTime, 0.3); ambBus.gain.setTargetAtTime(0.06, ctx.currentTime, 0.5); } };
+  if (musicEl) musicEl.volume = MUSIC_DUCK;   // Musik leiser, solange Ida spricht (am iPad ohne Wirkung)
+  voiceEl.onended = voiceEl.onpause = () => { if (musicEl) musicEl.volume = MUSIC_VOL; if (ctx) { sfxBus.gain.setTargetAtTime(0.7, ctx.currentTime, 0.3); ambBus.gain.setTargetAtTime(0.06, ctx.currentTime, 0.5); } };
   voiceEl.play().catch(() => {});
   return voiceEl;
 }

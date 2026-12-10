@@ -56,6 +56,10 @@ Systemvoraussetzungen: aktuelles Safari (iPadOS/macOS), Chrome, Edge oder Firefo
 - Der Stand trägt eine Versionsnummer und eine Prüfsumme. Ist er beschädigt, startet das Spiel neu und legt eine Sicherung unter `mitternachtswerk.save.backup` ab.
 - Im privaten Modus mancher Browser ist Speichern nicht möglich; der Titel weist dann darauf hin.
 
+## Musik und Geräusche
+
+Ruhige Klaviermusik (`assets/audio/music/klavier.mp3`, nahtlose Schleife, leise abgemischt) sowie elf Geräusche und eine Turm-Atmosphäre (`assets/audio/sfx/`) wurden mit ElevenLabs erzeugt. Musik lässt sich in den Einstellungen abschalten; während Ida spricht, wird sie am Computer leiser.
+
 ## Sprachaufnahmen
 
 15 Aufnahmen liegen in `assets/audio/voice/`: Prolog und Finale (Erzählerin, spielen automatisch) sowie Idas Zettel, Notizen, Erinnerungen und Epilog (Lautsprecher-Knopf; der Epilog startet automatisch, die Mitternachtsansage beim Überziehen der Zeit ebenfalls). Eine Aufnahme ersetzen: Datei gleichen Namens überschreiben und `node tools/build-sw.mjs` ausführen. Fehlt eine Datei, beim Eintrag in `src/data/audio.js` `present: false` setzen; das Spiel zeigt dann nur den Text.

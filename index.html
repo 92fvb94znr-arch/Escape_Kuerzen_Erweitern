@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Das Mitternachtswerk</title>
+<meta name="claude:search" content="Ein gemaltes Escape-Game für Klasse 5 über Brüche: In einem nächtlichen Uhrturm steht die Zeit still, und man muss Anteile erkennen, kürzen und erweitern, um die Turmuhr vor Mitternacht wieder in Gang zu setzen. Spielbarer Prototyp mit Startbildschirm, Prolog, der Turmhalle mit dem Mosaiktür-Rätsel, Notizbuch mit Hinweisen und Übergang zur nächsten Etage. Point-and-Click-Adventure im Stil eines Steampunk-Uhrmacherturms.">
+<meta name="theme-color" content="#141b2d">
+<link rel="stylesheet" href="src/styles/game.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="scene"></div>
+    <canvas id="particles" aria-hidden="true"></canvas>
+    <div id="caption" role="status" aria-live="polite"></div>
+    <div id="overlay"></div>
+  </div>
+  <div id="hud"></div>
+  <div id="orientation" role="alert"><p>Bitte das Gerät quer halten.</p></div>
+  <div id="loading">
+    <p class="loading-title">Das Mitternachtswerk</p>
+    <div class="loading-bar"><span id="loading-fill"></span></div>
+    <p class="loading-text">Der Turm erwacht …</p>
+  </div>
+  <noscript><p class="noscript">Dieses Spiel braucht JavaScript.</p></noscript>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

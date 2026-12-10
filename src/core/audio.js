@@ -1,0 +1,121 @@
+// Audio über die Web Audio API. Geräusche werden im Prototyp synthetisch erzeugt,
+// Sprachdateien werden geladen, wenn sie vorhanden sind.
+import { VOICE } from '../data/audio.js';
+import { logError } from './errors.js';
+
+let ctx = null, master = null, sfxBus = null, voiceBus = null, ambBus = null;
+let enabled = true;
+const voiceBuffers = new Map();   // id -> AudioBuffer (nur vorhandene Dateien)
+let currentVoice = null;
+
+/** Muss aus einer Berührung oder einem Klick heraus aufgerufen werden (iPad) */
+export function unlockAudio() {
+  try {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain(); master.connect(ctx.destination);
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(master);
+      voiceBus = ctx.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
+      ambBus = ctx.createGain(); ambBus.gain.value = 0.0; ambBus.connect(master);
+      setEnabled(enabled);
+      startAmbience();
+      loadVoices();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  } catch (e) { logError('Audio konnte nicht gestartet werden', e); }
+}
+
+export function setEnabled(on) {
+  enabled = on;
+  if (master) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05);
+}
+
+export function suspendAudio(hidden) {
+  if (!ctx) return;
+  if (hidden) ctx.suspend(); else ctx.resume();
+}
+
+async function loadVoices() {
+  for (const [id, url] of Object.entries(VOICE)) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const buf = await res.arrayBuffer();
+      voiceBuffers.set(id, await ctx.decodeAudioData(buf));
+      document.dispatchEvent(new CustomEvent('voice-available', { detail: id }));
+    } catch { /* Datei fehlt: Text bleibt sichtbar, kein Lautsprecher-Symbol */ }
+  }
+}
+
+export const hasVoice = (id) => voiceBuffers.has(id);
+
+export function playVoice(id) {
+  if (!ctx || !voiceBuffers.has(id)) return null;
+  stopVoice();
+  const src = ctx.createBufferSource();
+  src.buffer = voiceBuffers.get(id);
+  src.connect(voiceBus);
+  sfxBus.gain.setTargetAtTime(0.25, ctx.currentTime, 0.1);
+  ambBus.gain.setTargetAtTime(0.02, ctx.currentTime, 0.1);
+  src.onended = () => { sfxBus.gain.setTargetAtTime(0.7, ctx.currentTime, 0.3); ambBus.gain.setTargetAtTime(0.06, ctx.currentTime, 0.5); };
+  src.start();
+  currentVoice = src;
+  return src;
+}
+export function stopVoice() { try { currentVoice?.stop(); } catch {} currentVoice = null; }
+
+// ---------- Synthetische Geräusche ----------
+function env(g, t, a, peak, d) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+}
+function tone(freq, type, start, dur, peak = 0.3, bus = sfxBus) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq; o.connect(g); g.connect(bus);
+  env(g, start, 0.005, peak, dur); o.start(start); o.stop(start + dur + 0.05);
+  return o;
+}
+function noise(start, dur, peak, filterFreq, type = 'bandpass', q = 1) {
+  const len = Math.ceil(ctx.sampleRate * (dur + 0.05));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = filterFreq; f.Q.value = q;
+  const g = ctx.createGain(); src.connect(f); f.connect(g); g.connect(sfxBus);
+  env(g, start, 0.003, peak, dur); src.start(start); src.stop(start + dur + 0.05);
+  return f;
+}
+
+const SOUNDS = {
+  tap: (t) => noise(t, 0.05, 0.15, 3000),
+  pickup: (t) => { tone(880, 'sine', t, 0.25, 0.15); tone(1320, 'sine', t + 0.08, 0.35, 0.12); },
+  place: (t) => { tone(2093, 'sine', t, 0.6, 0.12); tone(3136, 'sine', t + 0.01, 0.4, 0.06); noise(t, 0.04, 0.1, 5000); },
+  wrong: (t) => { tone(98, 'triangle', t, 0.4, 0.35); for (let i = 0; i < 3; i++) { tone(1800 + i * 300, 'sine', t + 0.12 + i * 0.07, 0.2, 0.07); noise(t + 0.12 + i * 0.07, 0.04, 0.08, 4000); } },
+  pane: (t) => { tone(1568, 'sine', t, 0.9, 0.06); tone(2349, 'sine', t, 0.6, 0.03); },
+  unlock: (t) => { for (let i = 0; i < 3; i++) { noise(t + i * 0.18, 0.06, 0.35, 900 + i * 200, 'bandpass', 4); tone(180 - i * 20, 'square', t + i * 0.18, 0.08, 0.05); } },
+  success: (t) => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 'sine', t + i * 0.12, 1.2, 0.12)); },
+  bell: (t) => { [110, 220, 262, 330, 440].forEach((f, i) => tone(f, 'sine', t, 4 - i * 0.6, 0.18 / (i + 1), sfxBus)); },
+  page: (t) => { const f = noise(t, 0.25, 0.12, 1200, 'highpass'); f.frequency.exponentialRampToValueAtTime(5000, t + 0.25); },
+  whoosh: (t) => { const f = noise(t, 2.6, 0.18, 300, 'bandpass', 0.7); f.frequency.exponentialRampToValueAtTime(2400, t + 2.6); },
+  secret: (t) => { [784, 988, 1175].forEach((f, i) => tone(f, 'triangle', t + i * 0.1, 0.5, 0.06)); },
+};
+
+export function sfx(name) {
+  if (!ctx || !enabled || !SOUNDS[name]) return;
+  try { SOUNDS[name](ctx.currentTime + 0.01); } catch (e) { logError('Geräusch fehlgeschlagen', e); }
+}
+
+// Leises Summen des Zeitstillstands
+function startAmbience() {
+  const t = ctx.currentTime;
+  [55, 82.4, 110.2].forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f; g.gain.value = 0.25 / (i + 1);
+    lfo.frequency.value = 0.07 + i * 0.05; lg.gain.value = 0.12 / (i + 1);
+    lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(ambBus); o.start(t); lfo.start(t);
+  });
+  ambBus.gain.setTargetAtTime(0.06, t, 2);
+}

@@ -3,7 +3,7 @@
 import { store, createInitialState } from './state.js';
 import { saveGame, deleteSave, loadGame } from './save.js';
 import { check as cond } from './conditions.js';
-import { openPuzzle, hintStatus } from './hints.js';
+import { openPuzzle, hintStatus, hintsUsed } from './hints.js';
 import { elapsedMinutes, towerTime } from './clock.js';
 import { unlockAudio, setEnabled, sfx, playVoice, suspendAudio } from './audio.js';
 import { stutter, setReducedMotion, pauseParticles } from './particles.js';
@@ -31,7 +31,12 @@ const unsolvedHere = () => Object.values(PUZZLES).filter((p) => p.room === s().r
 
 export function startGame() {
   buildHud(document.getElementById('hud'), {
-    notebook: () => { glow = false; refreshHud(); openNotebook(view === 'closeup' ? 'hints' : 'task', refreshHud); },
+    notebook: () => {
+      glow = false; refreshHud();
+      const before = hintsUsed(s());
+      // Neue Hinweisstufe in einer Nahansicht: Oberfläche neu aufbauen, damit sichtbare Hilfen (z. B. Kreidegitter) erscheinen
+      openNotebook(view === 'closeup' ? 'hints' : 'task', () => { refreshHud(); if (view === 'closeup' && hintsUsed(s()) !== before) openCloseup(openCloseupId); });
+    },
     back: () => leaveCloseup(),
     settings: () => openSettings({ onSound: (v) => setEnabled(v), onMotion: applyMotion, onNewGame: newGame }),
     teacher: () => openTeacher({
@@ -158,8 +163,10 @@ function solvePuzzle(id, skipped) {
     if (puzzle.onSolve?.finale) return toFinale();
     const exit = puzzle.onSolve?.exit;
     if (exit) return goUp(exit);
-    // Weitere Aufgabe in derselben Nahansicht (Sternwarte R4a → R4b → R4c)
+    // In der Nahansicht bleiben (R3a: die Fremden sollen sichtbar bleiben) oder
+    // weitere Aufgabe in derselben Nahansicht (Sternwarte R4a → R4b → R4c)
     const cu = CLOSEUPS[openCloseupId];
+    if (view === 'closeup' && cu && puzzle.onSolve?.stay) return openCloseup(openCloseupId);
     if (view === 'closeup' && cu && cu.room === s().room && cu.puzzles.some((p) => !s().solved.includes(p))) return openCloseup(openCloseupId);
     enterRoom(s().room);
   };

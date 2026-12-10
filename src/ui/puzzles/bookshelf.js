@@ -77,10 +77,8 @@ export function mountBookshelf(root, puzzle, cu, cb) {
     busy = true;
     await wait(700);
     sfx('success');
-    caption(t('r3a.solved'), 5000, 'side');
-    for (const b of puzzle.books.filter((x) => !ps().placement[x.id])) bookEls[b.id].classList.add('stranger');
-    await wait(1600);
-    cb.onSolved();
+    cb.onSolved();                       // baut die Nahansicht im gelösten Zustand neu auf (Fremde leuchten)
+    caption(t('r3a.solved'), 6000, 'side');
   }
 
   render();

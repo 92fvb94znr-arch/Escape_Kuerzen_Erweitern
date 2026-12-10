@@ -52,6 +52,10 @@ export function mountZenith(root, puzzle, cu, cb) {
       tx.textContent = `${area(p.points)}`; svg.append(tx);
     }
   }
+  // Bleistege über Gitter und Zahlen, damit die Umrisse der Glasstücke immer klar bleiben
+  const lead = document.createElementNS(NS, 'g'); lead.setAttribute('class', 'zn-lead');
+  for (const p of ZENITH.pieces) lead.innerHTML += `<polygon points="${p.points.map(([x, y]) => `${x * unit},${y * unit}`).join(' ')}"/>`;
+  svg.append(lead);
   const frame = document.createElementNS(NS, 'rect');
   frame.setAttribute('x', -6); frame.setAttribute('y', -6); frame.setAttribute('width', cu.square.size + 12); frame.setAttribute('height', cu.square.size + 12);
   frame.setAttribute('class', 'zn-frame'); svg.append(frame);
@@ -71,7 +75,7 @@ export function mountZenith(root, puzzle, cu, cb) {
   });
 
   function toggle(id) {
-    if (busy || solved()) return;
+    if (busy || solved() || lock.active()) return;
     store.update((s) => { const l = s.puzzles[puzzle.id].lit; const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); });
     sfx('pane'); render();
   }

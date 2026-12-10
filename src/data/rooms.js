@@ -149,7 +149,7 @@ export const CLOSEUPS = {
   },
   'c12-zenith': {
     id: 'c12-zenith', room: 'e3-observatory', fit: 'cover', background: 'assets/img/closeups/c12-zenith.webp', puzzles: ['R4a', 'R4b', 'R4c'],
-    square: { x: 675, y: 200, size: 560 },
+    square: { x: 675, y: 245, size: 560 },
     tablet: { x: 1290, y: 120, w: 380, h: 300 },
     lever: { x: 1420, y: 520, w: 210, h: 250 },
     noteCard: { x: 250, y: 120 },

@@ -566,3 +566,4 @@ body.proof-open .hud-back { display: none !important; }
 .cert-badges { position: absolute; left: 0; right: 0; bottom: -78px; justify-content: space-between; padding: 0 2%; margin: 0; }
 .cert-date { position: absolute; left: -2%; bottom: -112px; font-size: 18px; }
 .cert-skipped { position: absolute; right: -2%; bottom: -112px; font-size: 18px; }
+.zn-lead polygon { fill: none; stroke: #1a1410; stroke-width: 7; stroke-linejoin: round; pointer-events: none; }

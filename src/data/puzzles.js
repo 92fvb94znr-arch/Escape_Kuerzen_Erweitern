@@ -40,7 +40,7 @@ export const PUZZLES = {
     ],
     hints: ['r3a.hint1', 'r3a.hint2', 'r3a.hint3'],
     initialState: { placement: {} },        // { bookId: shelfId }
-    onSolve: {},
+    onSolve: { stay: true },                // in der Nahansicht bleiben: die Fremden leuchten
   },
 
   R3b: {

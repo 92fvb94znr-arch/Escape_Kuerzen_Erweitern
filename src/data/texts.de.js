@@ -142,7 +142,7 @@ export const TEXTS = {
   'e4.bellFound': 'Am Glockenseil ist ein gefaltetes Blatt festgebunden.',
   'e4.bellEmpty': 'Die Glocke wartet stumm auf Mitternacht.',
   'note.r5.title': 'Idas letzte Notiz',
-  'note.r5': 'Jedes Teil des Herzens gehört an genau einen Ring. Ein Zeiger hält nur auf einem Strich, niemals dazwischen. Stellt jeden Zeiger so weit, wie sein markierter Teil groß ist.',
+  'note.r5': 'Jedes Teil des Herzens gehört an genau einen Ring. Ein Zeiger hält nur auf einem Strich, niemals dazwischen. Stell jeden Zeiger so weit, wie sein markierter Teil groß ist.',
   'r5.ring.inner': 'Innenring',
   'r5.ring.middle': 'Mittelring',
   'r5.ring.outer': 'Außenring',

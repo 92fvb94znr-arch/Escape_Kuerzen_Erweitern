@@ -10,6 +10,13 @@ const stage = document.getElementById('stage');
 const fit = () => fitStage(stage);
 fit();
 window.addEventListener('resize', fit);
+// iPhone/iPad: Safari zoomt beim Tippen in Eingabefelder hinein und bleibt danach vergrößert.
+// Die Schrift der Eingabefelder ist deshalb mindestens 17 px groß (siehe CSS); zusätzlich wird
+// nach dem Verlassen eines Feldes die Ansicht zurückgesetzt und die Bühne neu eingepasst.
+window.visualViewport?.addEventListener('resize', fit);
+document.addEventListener('focusout', (e) => {
+  if (e.target instanceof HTMLInputElement) setTimeout(() => { window.scrollTo(0, 0); fit(); }, 60);
+});
 window.addEventListener('orientationchange', () => setTimeout(fit, 200));
 
 // iPad-Gesten auf der Bühne unterdrücken (Zoom durch Doppeltippen und Zwei-Finger-Gesten)

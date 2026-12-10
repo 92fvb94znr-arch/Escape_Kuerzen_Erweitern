@@ -77,7 +77,7 @@ body.portrait #orientation { display: grid; }
 .title-form { display: grid; justify-items: center; gap: 12px; }
 .title-form label { font-size: 24px; color: var(--parch); }
 .title-row { display: flex; gap: 16px; align-items: stretch; }
-.title-row input { width: 440px; font: 30px var(--sans); padding: .35em .6em; border-radius: 10px; border: 2px solid var(--brass); background: rgba(239,227,196,.95); color: var(--ink); user-select: text; -webkit-user-select: text; }
+.title-row input { width: 440px; font: 30px var(--sans); font-size: max(30px, calc(17px / var(--stage-scale, 1))); padding: .35em .6em; border-radius: 10px; border: 2px solid var(--brass); background: rgba(239,227,196,.95); color: var(--ink); user-select: text; -webkit-user-select: text; }
 .title-error { min-height: 1.5em; margin: 0; color: #ffb8a0; font-size: 22px; }
 .continue { display: grid; gap: 2px; margin-bottom: 8px; }
 .continue small { font-size: 20px; font-weight: 400; }
@@ -179,7 +179,7 @@ body.has-selection .keyhole { animation: targetPulse 1.2s ease-in-out infinite; 
 .toggle { min-width: 110px; min-height: 52px; border-radius: 26px; border: 2px solid var(--brass); background: #10172a; font-weight: 700; }
 .toggle[aria-checked="true"] { background: linear-gradient(180deg, #e3bf6c, #a8782a); color: #23170a; }
 .teacher-login { display: grid; gap: 12px; font-size: 26px; }
-.teacher-login input { font: 30px var(--sans); padding: .3em .5em; border-radius: 10px; border: 2px solid var(--brass); background: var(--parch); color: var(--ink); width: 340px; user-select: text; -webkit-user-select: text; }
+.teacher-login input { font: 30px var(--sans); font-size: max(30px, calc(17px / var(--stage-scale, 1))); padding: .3em .5em; border-radius: 10px; border: 2px solid var(--brass); background: var(--parch); color: var(--ink); width: 340px; user-select: text; -webkit-user-select: text; }
 .stats { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 0 0 24px; font-size: 24px; }
 .stats dt { color: var(--moon); } .stats dd { margin: 0; }
 .teacher-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

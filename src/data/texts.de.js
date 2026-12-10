@@ -90,7 +90,7 @@ export const TEXTS = {
   'e2.chairFound': 'In der Sesselritze steckt ein gefaltetes Blatt.',
   'e2.chairEmpty': 'Die Decke ist warm, als wäre Ida gerade erst aufgestanden.',
   'note.r3a.title': 'Idas Notiz am Regal',
-  'note.r3a': 'Gleiches zu Gleichem. Wer nirgends hingehört, ist ein Fremder. Die Fremden flüstern das Losungswort, wenn man sie nach ihren Nennern ordnet, vom kleinsten zum größten.',
+  'note.r3a': 'Gleiches zu Gleichem. Wer nirgends hingehört, ist ein Fremder. Die Fremden flüstern das Losungswort, wenn man sie nach ihren Nennern ordnet, so wie sie auf den Buchrücken stehen, vom kleinsten zum größten.',
   'r3a.tray': 'Heruntergefallene Bücher',
   'r3a.shelfLabel': 'Fach',
   'r3a.full': 'In dieses Fach passen nur drei Bücher.',

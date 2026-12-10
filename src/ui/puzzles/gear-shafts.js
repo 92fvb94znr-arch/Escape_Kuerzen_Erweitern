@@ -161,11 +161,14 @@ function dialSvg(c, r, marks, arc, name) {
   for (let k = 0; k < marks; k++) {
     const long = k % 6 === 0;
     const [x1, y1] = pt(r - (long ? 34 : 26), k), [x2, y2] = pt(r - 4, k);
-    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#3a2810" stroke-width="${long ? 5 : 3.2}" stroke-linecap="round"/>`;
+    // Strich 0 (oben) ist die dunkle Startmarke; die Striche 1 bis arc sind golden: genau „arc von 24 Strichen golden“
+    const gold = k >= 1 && k <= arc;
+    const line = (stroke, w) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round"/>`;
+    ticks += gold ? line('#5a3a08', long ? 9 : 7.5) + line('#ffc93c', long ? 5.5 : 4.5) : line('#3a2810', long ? 5 : 3.2);
   }
   s.innerHTML = `<circle r="${r}" fill="#e9d6a6" stroke="#6e4b15" stroke-width="6"/>
     <circle r="${r - 40}" fill="#d8bf86" stroke="#8a6a2e" stroke-width="2"/>
-    <path d="${band(0, arc)}" fill="none" stroke="#7a5418" stroke-width="30"/><path d="${band(0, arc)}" fill="none" stroke="#f2c14e" stroke-width="24"/>
+    <path d="${band(0, arc)}" fill="none" stroke="#f6dc8e" stroke-width="30"/>
     ${ticks}
     <text y="${-r + 58}" text-anchor="middle" class="gs-dial-name">${name}</text>`;
   return s;

@@ -1,6 +1,6 @@
 # Mathematischer Prüfbericht – Das Mitternachtswerk
 
-Stand: 10.12.2026 · geprüfter Commit: a3e8d24 · Es wurden **keine** Aufgaben oder mathematischen Inhalte verändert.
+Stand: 10.12.2026 · geprüfter Commit: a3e8d24 · Bei der Prüfung wurde nichts verändert; M-01 und M-02 wurden danach auf Freigabe umgesetzt.
 
 ## Grundlage und Methode
 
@@ -74,13 +74,13 @@ Stand: 10.12.2026 · geprüfter Commit: a3e8d24 · Es wurden **keine** Aufgaben 
 - **Klasse 5:** anspruchsvollster Schritt ist 6/16 → 9/24 (erst kürzen, dann erweitern). Hinweis 3 sagt genau das. Geeignet als Abschlussrätsel.
 - **Bewertung: in Ordnung.**
 
-## Abweichungen und Korrekturvorschläge (nicht umgesetzt)
+## Abweichungen und Korrekturvorschläge
 
-| ID | Rätsel | Befund | Schwere | Vorschlag |
-|---|---|---|---|---|
-| M-01 | R2 | Aufgabe und Hinweis 1 sprechen von „24 Strichen, davon golden“. Seit einer Kontrastverbesserung in Phase 5 sind aber alle Striche dunkel und nur der **Bogen** golden. Auf dem goldenen Bogen von Welle I liegen 19 Striche (Strich 0 bis 18), nicht 18. Wer Striche zählt, kommt auf 19/24. | mittel | Wieder goldene Striche zeigen: Die Striche 1 bis 18 golden (bei II: 1–20, bei III: 1–16), Strich 0 oben bleibt als dunkle Startmarke. Dann stimmen „24 Striche“, „18 golden“ und der Bogen überein. |
-| M-02 | R3b | Werden die Fremden zuerst gekürzt, haben 5/8 und 10/16 denselben Nenner, und die Reihenfolge ist nicht eindeutig. | gering | Idas Notiz ergänzen: „… wenn man sie nach den Nennern ordnet, **so wie sie auf den Buchrücken stehen**, vom kleinsten zum größten.“ |
-| M-03 | R4 | Die Fläche der Dreiecke ist nur über „halbes Rechteck“ erschließbar. | Hinweis | Keine Änderung nötig; im Unterricht ggf. vorab an einem Beispiel zeigen. |
+| ID | Rätsel | Befund | Schwere | Vorschlag | Status |
+|---|---|---|---|---|---|
+| M-01 | R2 | Aufgabe und Hinweis 1 sprechen von „24 Strichen, davon golden“. Seit einer Kontrastverbesserung in Phase 5 sind aber alle Striche dunkel und nur der **Bogen** golden. Auf dem goldenen Bogen von Welle I liegen 19 Striche (Strich 0 bis 18), nicht 18. Wer Striche zählt, kommt auf 19/24. | mittel | Wieder goldene Striche zeigen: Die Striche 1 bis 18 golden (bei II: 1–20, bei III: 1–16), Strich 0 oben bleibt als dunkle Startmarke. Dann stimmen „24 Striche“, „18 golden“ und der Bogen überein. | nach Freigabe umgesetzt; im Spiel gezählt: 18, 20, 16 goldene von je 24 Strichen |
+| M-02 | R3b | Werden die Fremden zuerst gekürzt, haben 5/8 und 10/16 denselben Nenner, und die Reihenfolge ist nicht eindeutig. | gering | Idas Notiz ergänzen: „… wenn man sie nach den Nennern ordnet, **so wie sie auf den Buchrücken stehen**, vom kleinsten zum größten.“ | nach Freigabe umgesetzt (Sprachaufnahme ida_02_regal enthält noch den alten Text) |
+| M-03 | R4 | Die Fläche der Dreiecke ist nur über „halbes Rechteck“ erschließbar. | Hinweis | Keine Änderung nötig; im Unterricht ggf. vorab an einem Beispiel zeigen. | – |
 
 ## Nicht geprüft
 
